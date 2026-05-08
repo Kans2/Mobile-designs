@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Theme from home.html */
+        :root {
+            --bg-color-1: #fbf9f3;
+            --bg-color-2: #f5f3ed;
+            --green: #1e392b;
+            --font-color: #58503c;
+            --hover-bg: rgba(88, 80, 60, 0.08);
+            --active-bg: rgba(30, 57, 43, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #e5e5e5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .mobile-app-container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 896px;
+            background-color: var(--bg-color-2);
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-radius: 0;
+        }
+
+        @media (min-height: 900px) and (min-width: 450px) {
+            .mobile-app-container {
+                height: 896px;
+                border-radius: 40px;
+                border: 8px solid #ffffff;
+            }
+        }
+
+        @media (max-width: 414px) {
+            .mobile-app-container {
+                height: 100dvh;
+                border-radius: 0;
+                border: none;
+                max-height: none;
+            }
+            body {
+                background-color: var(--bg-color-2);
+            }
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 24px 16px;
+            background-color: var(--bg-color-2);
+            z-index: 10;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--green);
+            letter-spacing: -0.02em;
+        }
+
+        .back-btn {
+            background: #ffffff;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(88, 80, 60, 0.08);
+            color: var(--green);
+            font-size: 1.1rem;
+            text-decoration: none;
+        }
+
+        .notification-btn {
+            background: #ffffff;
+            border: none;
+            color: var(--font-color);
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(88, 80, 60, 0.08);
+        }
+
+        .main-content {
+            padding: 12px 24px 100px;
+            flex-grow: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 16px rgba(88, 80, 60, 0.05);
+        }
+
+        .stats-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--green);
+            margin-bottom: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .stat-box {
+            background: var(--bg-color-2);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-num {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--green);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--font-color);
+            font-weight: 500;
+        }
+
+        .chart-container {
+            margin-top: 16px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(30, 57, 43, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .progress-segment {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.7rem;
+            color: var(--font-color);
+        }
+
+        .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        /* Filter Pills */
+        .filter-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            margin-bottom: 20px;
+        }
+
+        .filter-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-pill {
+            background: #ffffff;
+            color: var(--font-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(88, 80, 60, 0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-pill.active {
+            background: var(--green);
+            color: #ffffff;
+        }
+
+        /* Appointment Cards */
+        .apt-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 16px rgba(88, 80, 60, 0.05);
+            transition: transform 0.18s ease;
+        }
+
+        .apt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px dashed rgba(88, 80, 60, 0.2);
+            padding-bottom: 12px;
+        }
+
+        .apt-id {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--green);
+            background: rgba(30, 57, 43, 0.08);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .apt-status {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .s-consulting { background: rgba(139, 92, 246, 0.12); color: #7C3AED; }
+        .s-confirmed { background: rgba(16, 185, 129, 0.12); color: #059669; }
+        .s-checkedin { background: rgba(99, 102, 241, 0.12); color: #4338CA; }
+        .s-completed { background: rgba(6, 182, 212, 0.12); color: #0891B2; }
+        .s-cancelled { background: rgba(239, 68, 68, 0.12); color: #DC2626; }
+        .s-noshow { background: rgba(249, 115, 22, 0.12); color: #C2410C; }
+
+        .pat-doc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .person {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .person.doctor {
+            flex-direction: row-reverse;
+            text-align: right;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: var(--bg-color-2);
+        }
+
+        .info-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--green);
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+
+        .info-sub {
+            font-size: 0.7rem;
+            color: var(--font-color);
+            opacity: 0.8;
+        }
+
+        .link-icon {
+            color: var(--green);
+            opacity: 0.3;
+            font-size: 0.9rem;
+            padding: 0 8px;
+        }
+
+        .apt-details {
+            background: var(--bg-color-1);
+            border-radius: 12px;
+            padding: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .detail-item i {
+            color: var(--green);
+            font-size: 0.9rem;
+            width: 16px;
+            text-align: center;
+            opacity: 0.8;
+            margin-top: 1px;
+        }
+
+        .detail-text {
+            font-size: 0.75rem;
+            color: var(--font-color);
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .payment-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .p-paid { background: rgba(16, 185, 129, 0.1); color: #059669; }
+        .p-pending { background: rgba(239, 68, 68, 0.1); color: #DC2626; }
+
+        .extra-details {
+            background: #ffffff;
+            border-top: 1px solid rgba(88, 80, 60, 0.1);
+            padding-top: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .extra-col {
+            font-size: 0.7rem;
+            color: var(--font-color);
+        }
+
+        .extra-col span {
+            font-weight: 600;
+            color: var(--green);
+            opacity: 0.7;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0 14px;
+            border-top: 1px solid rgba(88, 80, 60, 0.08);
+            z-index: 50;
+        }
+
+        @media (max-width: 414px) {
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                padding-bottom: calc(14px + env(safe-area-inset-bottom));
+            }
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--font-color);
+            text-decoration: none;
+            opacity: 0.5;
+            transition: all 0.18s ease;
+            position: relative;
+            flex: 1;
+            padding: 2px 0;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: var(--green);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            position: relative;
+            transition: transform 0.18s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.0);
+        }
+
+        .nav-text {
+            font-size: 0.6rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item.active .nav-text {
+            font-weight: 700;
+        }
+
+        /* Nav Badge */
+        .nav-badge {
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            background-color: #e74c3c;
+            color: white;
+            font-size: 0.55rem;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-app-container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <a href="../Home/home.html" class="back-btn">
+                <i class="fa-solid fa-chevron-left"></i>
+            </a>
+            <div class="header-title">Appointments</div>
+            <a href="components/new_appointment.html" class="notification-btn" style="text-decoration: none;">
+                <i class="fa-solid fa-plus"></i>
+            </a>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Stats Chart / Summary -->
+            <div class="stats-section">
+                <div class="stats-title">Today's Overview</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-num" id="stat-total">0</div>
+                        <div class="stat-label">Total Appointments</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" id="stat-completed" style="color: #059669;">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="progress-bar-bg" id="progress-bar">
+                        <!-- Filled by JS -->
+                    </div>
+                    <div class="progress-labels">
+                        <div><span class="dot" style="background:#0891B2;"></span>Completed</div>
+                        <div><span class="dot" style="background:#059669;"></span>Confirmed</div>
+                        <div><span class="dot" style="background:#7C3AED;"></span>Consulting</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-scroll" id="filters">
+                <div class="filter-pill active" onclick="filterApt('All')">All</div>
+                <div class="filter-pill" onclick="filterApt('Confirmed')">Confirmed</div>
+                <div class="filter-pill" onclick="filterApt('Checked-In')">Checked-In</div>
+                <div class="filter-pill" onclick="filterApt('Completed')">Completed</div>
+                <div class="filter-pill" onclick="filterApt('Consulting')">Consulting</div>
+            </div>
+
+            <!-- Appointment List -->
+            <div id="appointment-list">
+                <!-- Cards injected via JS -->
+            </div>
+
+        </main>
+
+        <!-- Modern Bottom Navigation Menubar -->
+        <nav class="bottom-nav">
+            <a href="../Home/home.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-house"></i>
+                </div>
+                <span class="nav-text">Home</span>
+            </a>
+            <a href="../appointments/mobileappointment.html" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <div class="nav-badge">4</div>
+                </div>
+                <span class="nav-text">Appt</span>
+            </a>
+            <a href="../consultaion/mobileconsultation.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+                <span class="nav-text">Consult</span>
+            </a>
+            <a href="../patients/mobilepatient.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+                <span class="nav-text">Patients</span>
+            </a>
+            <a href="../doctors/mobiledoctor.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                <span class="nav-text">Doctors</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <script>
+        const PATIENTS = [
+            { avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&q=80', gender: 'Female', age: 34 },
+            { avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&q=80', gender: 'Male', age: 62 },
+            { avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=80&h=80&fit=crop&q=80', gender: 'Female', age: 8 },
+            { avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&q=80', gender: 'Male', age: 2 },
+            { avatar: 'https://images.unsplash.com/photo-1554151228-14d9def656e4?w=80&h=80&fit=crop&q=80', gender: 'Female', age: 28 },
+            { avatar: 'https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?w=80&h=80&fit=crop&q=80', gender: 'Male', age: 9 },
+            { avatar: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=80&h=80&fit=crop&q=80', gender: 'Female', age: 1 },
+            { avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&q=80', gender: 'Female', age: 4 },
+        ];
+
+        const DOC_AVATARS = {
+            'Dr. Julian Thorne': { initials: 'JT', url: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=56&h=56&fit=crop&q=80' },
+            'Dr. Sarah Alston': { initials: 'SA', url: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=56&h=56&fit=crop&q=80' },
+            'Goharsha': { initials: 'G', url: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=56&h=56&fit=crop&q=80' },
+            'Mithram': { initials: 'M', url: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=56&h=56&fit=crop&q=80' },
+            'Saravanan (Dr)': { initials: 'S', url: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=56&h=56&fit=crop&q=80' },
+        };
+
+        const appointments = [
+            { id: 'APT-2910', patient: 'Elena Rodriguez', doctor: 'Dr. Julian Thorne', phone: '(555) 123-4567', reason: 'Check-up', date: '2026-04-24', time: '09:00 AM', status: 'consulting', payment: 'paid', pi: 0, checkedIn: '08:52 AM', waitTime: '8m', consultTime: '12m', managedBy: 'Nurse Sarah', bookedBy: 'self' },
+            { id: 'APT-2911', patient: 'Marcus Wright', doctor: 'Dr. Sarah Alston', phone: '(555) 987-6543', reason: 'Consultation', date: '2026-04-24', time: '10:30 AM', status: 'confirmed', payment: 'pending', pi: 1, checkedIn: '—', waitTime: '—', consultTime: '—', managedBy: 'Reception', bookedBy: 'self' },
+            { id: 'APT-2912', patient: 'Lily Chen', doctor: 'Dr. Julian Thorne', phone: '(555) 443-2211', reason: 'Vaccination', date: '2026-04-24', time: '01:15 PM', status: 'checkedin', payment: 'paid', pi: 2, checkedIn: '12:55 PM', waitTime: '20m', consultTime: '—', managedBy: 'Nurse Sarah', bookedBy: 'Portal' },
+            { id: 'APT-2913', patient: 'Ridhan', doctor: 'Goharsha', phone: '918884123456', reason: 'Growth check', date: '2026-04-07', time: '05:15 PM', status: 'confirmed', payment: 'paid', pi: 3, checkedIn: '—', waitTime: '—', consultTime: '—', managedBy: 'Reception', bookedBy: 'self' },
+            { id: 'APT-2914', patient: 'Ramya', doctor: 'Saravanan (Dr)', phone: '919988776655', reason: 'Post-natal visit', date: '2026-04-12', time: '09:00 AM', status: 'completed', payment: 'paid', pi: 4, checkedIn: '08:45 AM', waitTime: '15m', consultTime: '25m', managedBy: 'Dr. Saravanan', bookedBy: 'Phone' },
+            { id: 'APT-2915', patient: 'Raghul', doctor: 'Goharsha', phone: '918561234789', reason: 'Asthma follow-up', date: '2026-04-17', time: '06:00 PM', status: 'completed', payment: 'paid', pi: 5, checkedIn: '05:40 PM', waitTime: '20m', consultTime: '15m', managedBy: 'Nurse Priya', bookedBy: 'self' },
+            { id: 'APT-2916', patient: 'Anaswara', doctor: 'Mithram', phone: '917012345678', reason: 'Vaccination', date: '2026-04-14', time: '11:00 AM', status: 'checkedin', payment: 'pending', pi: 6, checkedIn: '10:45 AM', waitTime: '15m', consultTime: '—', managedBy: 'Nurse Priya', bookedBy: 'self' },
+            { id: 'APT-2917', patient: 'Liya', doctor: 'Goharsha', phone: '919747894561', reason: 'Routine checkup', date: '2026-04-10', time: '05:30 PM', status: 'confirmed', payment: 'paid', pi: 7, checkedIn: '—', waitTime: '—', consultTime: '—', managedBy: 'Reception', bookedBy: 'Portal' },
+        ];
+
+        const statusLabels = { consulting: 'Consulting', confirmed: 'Confirmed', checkedin: 'Checked-In', completed: 'Completed', cancelled: 'Cancelled', noshow: 'No Show' };
+        
+        function renderStats() {
+            const total = appointments.length;
+            const completed = appointments.filter(a => a.status === 'completed').length;
+            const confirmed = appointments.filter(a => a.status === 'confirmed').length;
+            const consulting = appointments.filter(a => a.status === 'consulting').length;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-completed').innerText = completed;
+
+            const completedPct = (completed / total) * 100;
+            const confirmedPct = (confirmed / total) * 100;
+            const consultingPct = (consulting / total) * 100;
+
+            const progressHtml = `
+                <div class="progress-segment" style="width: ${completedPct}%; background: #0891B2;"></div>
+                <div class="progress-segment" style="width: ${confirmedPct}%; background: #059669;"></div>
+                <div class="progress-segment" style="width: ${consultingPct}%; background: #7C3AED;"></div>
+            `;
+            document.getElementById('progress-bar').innerHTML = progressHtml;
+        }
+
+        function renderAppointments(filter = 'All') {
+            const listEl = document.getElementById('appointment-list');
+            listEl.innerHTML = '';
+
+            let filtered = appointments;
+            if (filter !== 'All') {
+                const mapKey = Object.keys(statusLabels).find(k => statusLabels[k] === filter);
+                if (mapKey) {
+                    filtered = appointments.filter(a => a.status === mapKey);
+                }
+            }
+
+            filtered.forEach(apt => {
+                const pat = PATIENTS[apt.pi];
+                const doc = DOC_AVATARS[apt.doctor] || { initials: 'DR', url: '' };
+                const patImg = pat.avatar;
+                const docImg = doc.url ? doc.url : `https://ui-avatars.com/api/?name=${doc.initials}&background=random`;
+
+                const payClass = apt.payment === 'paid' ? 'p-paid' : 'p-pending';
+                const payText = apt.payment === 'paid' ? 'Paid' : 'Pending';
+                
+                const cardHtml = `
+                <div class="apt-card">
+                    <div class="apt-header">
+                        <span class="apt-id">#${apt.id}</span>
+                        <span class="apt-status s-${apt.status}">${statusLabels[apt.status]}</span>
+                    </div>
+                    
+                    <div class="pat-doc-row">
+                        <div class="person">
+                            <img class="avatar" src="${patImg}" alt="Patient">
+                            <div class="info">
+                                <div class="info-name">${apt.patient}</div>
+                                <div class="info-sub">${pat.gender}, ${pat.age}y</div>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-arrow-right-arrow-left link-icon"></i>
+                        <div class="person doctor">
+                            <img class="avatar" src="${docImg}" alt="Doctor">
+                            <div class="info">
+                                <div class="info-name">${apt.doctor}</div>
+                                <div class="info-sub">Doctor</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="apt-details">
+                        <div class="detail-item">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="detail-text">${apt.date} • ${apt.time}</div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fa-solid fa-stethoscope"></i>
+                            <div class="detail-text">${apt.reason}</div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fa-solid fa-phone"></i>
+                            <div class="detail-text">${apt.phone}</div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fa-solid fa-credit-card"></i>
+                            <div class="payment-badge ${payClass}">${payText}</div>
+                        </div>
+                    </div>
+
+                    <div class="extra-details">
+                        <div class="extra-col"><span>Checked In:</span> ${apt.checkedIn}</div>
+                        <div class="extra-col"><span>Wait Time:</span> ${apt.waitTime}</div>
+                        <div class="extra-col"><span>Consult Time:</span> ${apt.consultTime}</div>
+                        <div class="extra-col"><span>Managed By:</span> ${apt.managedBy}</div>
+                        <div class="extra-col"><span>Booked By:</span> ${apt.bookedBy}</div>
+                    </div>
+                </div>
+                `;
+                listEl.innerHTML += cardHtml;
+            });
+        }
+
+        function filterApt(filterType) {
+            document.querySelectorAll('.filter-pill').forEach(pill => {
+                pill.classList.remove('active');
+                if (pill.innerText === filterType) {
+                    pill.classList.add('active');
+                }
+            });
+            renderAppointments(filterType);
+        }
+
+        // Initialize
+        renderStats();
+        renderAppointments();
+    </script>
+</body>
+</html>

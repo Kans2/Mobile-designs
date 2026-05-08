@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultations</title>
+    <!-- Use Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Core Theme Variables */
+        :root {
+            --bg-color-1: #fbf9f3;
+            --bg-color-2: #f5f3ed;
+            --green: #1e392b;
+            --font-color: #58503c;
+            --hover-bg: rgba(88, 80, 60, 0.08);
+            --active-bg: rgba(30, 57, 43, 0.1);
+            --border-color: rgba(88, 80, 60, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #e5e5e5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* Mobile Container Simulation */
+        .mobile-app-container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 896px;
+            background-color: var(--bg-color-2);
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-radius: 0;
+        }
+
+        @media (min-height: 900px) and (min-width: 450px) {
+            .mobile-app-container {
+                height: 896px;
+                border-radius: 40px;
+                border: 8px solid #ffffff;
+            }
+        }
+
+        @media (max-width: 414px) {
+            .mobile-app-container {
+                height: 100dvh;
+                border-radius: 0;
+                border: none;
+                max-height: none;
+            }
+
+            body {
+                background-color: var(--bg-color-2);
+            }
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 24px 16px;
+            background-color: var(--bg-color-2);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--green);
+            letter-spacing: -0.02em;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .action-btn {
+            background: #ffffff;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(88, 80, 60, 0.08);
+            color: var(--green);
+            font-size: 1.1rem;
+            text-decoration: none;
+            transition: transform 0.2s ease, background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .action-btn:active {
+            transform: scale(0.95);
+            background: var(--bg-color-1);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            padding: 12px 24px 100px;
+            flex-grow: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+            position: relative;
+        }
+
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* View Management */
+        .app-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .app-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Search & Filter ── */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 12px 16px;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(30, 57, 43, 0.07);
+            margin-bottom: 20px;
+        }
+
+        .search-bar i {
+            color: var(--font-color);
+            opacity: 0.5;
+            font-size: 0.95rem;
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            color: var(--font-color);
+            flex: 1;
+        }
+
+        /* ── Filter Pills ── */
+        .filter-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            margin-bottom: 20px;
+        }
+
+        .filter-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-pill {
+            background: #ffffff;
+            color: var(--font-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(88, 80, 60, 0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .filter-pill.active {
+            background: var(--green);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(30, 57, 43, 0.2);
+        }
+
+        /* ── Consultation Cards ── */
+        .consult-card {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 24px rgba(88, 80, 60, 0.08);
+            transition: transform 0.18s ease;
+            position: relative;
+            border: 1px solid rgba(88, 80, 60, 0.08);
+        }
+
+        .consult-card:active {
+            transform: scale(0.98);
+        }
+
+        .consult-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px dashed rgba(88, 80, 60, 0.2);
+            padding-bottom: 14px;
+        }
+
+        .consult-id {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--green);
+            background: rgba(30, 57, 43, 0.08);
+            padding: 6px 12px;
+            border-radius: 10px;
+        }
+
+        .consult-date {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--font-color);
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .consult-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: var(--bg-color-2);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--green);
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-icon:hover {
+            background: var(--active-bg);
+        }
+
+        .person-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .person {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .person.doctor {
+            flex-direction: row-reverse;
+            text-align: right;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--active-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--green);
+            font-size: 1.1rem;
+            object-fit: cover;
+        }
+
+        .avatar.doctor-avatar {
+            background: rgba(139, 92, 246, 0.1);
+            color: #7c3aed;
+        }
+
+        .person-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .person-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--green);
+            line-height: 1.2;
+            margin-bottom: 3px;
+        }
+
+        .person-role {
+            font-size: 0.75rem;
+            color: var(--font-color);
+            opacity: 0.7;
+            font-weight: 500;
+        }
+
+        .link-icon {
+            color: var(--green);
+            opacity: 0.3;
+            font-size: 1.1rem;
+            padding: 0 10px;
+        }
+
+        .consult-details-preview {
+            background: var(--bg-color-1);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 4px;
+        }
+
+        .preview-text {
+            font-size: 0.8rem;
+            color: var(--font-color);
+            line-height: 1.4;
+            opacity: 0.9;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .prescription-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #059669;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* ── Forms ── */
+        .form-section {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(88, 80, 60, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--green);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--font-color);
+            margin-bottom: 6px;
+            opacity: 0.9;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-color-1);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            color: var(--green);
+            outline: none;
+            transition: all 0.2s ease;
+            appearance: none;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-control:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(30, 57, 43, 0.1);
+            background: #ffffff;
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '\f107';
+            font-family: 'FontAwesome';
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--font-color);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        /* ── Medicines List ── */
+        .medicine-item {
+            background: var(--bg-color-1);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .remove-med-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .add-med-btn {
+            background: rgba(30, 57, 43, 0.08);
+            color: var(--green);
+            border: 1px dashed var(--green);
+            width: 100%;
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .add-med-btn:active {
+            background: rgba(30, 57, 43, 0.15);
+        }
+
+        .btn-primary {
+            background: var(--green);
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 16px rgba(30, 57, 43, 0.2);
+            transition: transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* ── Bottom Navigation ── */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0 14px;
+            border-top: 1px solid rgba(88, 80, 60, 0.08);
+            z-index: 50;
+        }
+
+        @media (max-width: 414px) {
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                padding-bottom: calc(14px + env(safe-area-inset-bottom));
+            }
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--font-color);
+            text-decoration: none;
+            opacity: 0.5;
+            transition: all 0.18s ease;
+            position: relative;
+            flex: 1;
+            padding: 2px 0;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: var(--green);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            position: relative;
+            transition: transform 0.18s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.0);
+        }
+
+        .nav-text {
+            font-size: 0.6rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item.active .nav-text {
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="mobile-app-container">
+
+        <!-- Header -->
+        <header class="app-header" id="appHeader">
+            <a href="../Home/home.html" class="action-btn" id="headerBackBtn" style="display: none;">
+                <i class="fa-solid fa-chevron-left"></i>
+            </a>
+            <div class="header-title" id="headerTitle">Consultations</div>
+            <button class="action-btn" id="headerActionBtn" onclick="toggleView('formView', 'New Consultation')">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- ── LIST VIEW ── -->
+            <div class="app-view active" id="listView">
+
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search patient, doctor...">
+                </div>
+
+                <!-- Filters -->
+                <div class="filter-scroll" id="filters">
+                    <div class="filter-pill active" onclick="filterConsultations('All')">All</div>
+                    <div class="filter-pill" onclick="filterConsultations('Dr. Arjun Mehta')">Dr. Arjun Mehta</div>
+                    <div class="filter-pill" onclick="filterConsultations('Dr. Priya Sharma')">Dr. Priya Sharma</div>
+                    <div class="filter-pill" onclick="filterConsultations('Dr. Julian Thorne')">Dr. Julian Thorne</div>
+                    <div class="filter-pill" onclick="filterConsultations('Dr. Sarah Alston')">Dr. Sarah Alston</div>
+                </div>
+
+                <div id="consultationList">
+                    <!-- Consultations injected by JS -->
+                </div>
+
+            </div>
+
+            <!-- ── FORM VIEW (Add/Edit) ── -->
+            <div class="app-view" id="formView">
+
+                <!-- Basic Info -->
+                <div class="form-section">
+                    <div class="section-title"><i class="fa-solid fa-circle-info"></i> Basic Information</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" id="consultDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Doctor Name</label>
+                        <div class="select-wrapper">
+                            <select class="form-control" id="doctorSelect">
+                                <option value="" disabled selected>Select Doctor...</option>
+                                <option value="Dr. Arjun Mehta">Dr. Arjun Mehta</option>
+                                <option value="Dr. Priya Sharma">Dr. Priya Sharma</option>
+                                <option value="Dr. Julian Thorne">Dr. Julian Thorne</option>
+                                <option value="Dr. Sarah Alston">Dr. Sarah Alston</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient Details -->
+                <div class="form-section">
+                    <div class="section-title"><i class="fa-solid fa-user"></i> Patient Details</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Patient Name</label>
+                        <input type="text" class="form-control" id="patientName" placeholder="Enter patient name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="patientPhone" placeholder="Enter phone number">
+                    </div>
+                </div>
+
+                <!-- Consultation Notes -->
+                <div class="form-section">
+                    <div class="section-title"><i class="fa-solid fa-notes-medical"></i> Consultation Notes</div>
+
+                    <div class="form-group">
+                        <label class="form-label">Details & Diagnosis</label>
+                        <textarea class="form-control" id="consultDetails"
+                            placeholder="Enter symptoms, diagnosis, and general notes..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Follow-up Date</label>
+                        <input type="date" class="form-control" id="followUpDate">
+                    </div>
+                </div>
+
+                <!-- Prescription -->
+                <div class="form-section">
+                    <div class="section-title"><i class="fa-solid fa-pills"></i> Prescription</div>
+
+                    <div id="medicinesContainer">
+                        <!-- Medicines injected here -->
+                    </div>
+
+                    <button type="button" class="add-med-btn" onclick="addMedicineField()">
+                        <i class="fa-solid fa-plus"></i> Add Medicine
+                    </button>
+                </div>
+
+                <button class="btn-primary" onclick="saveConsultation()">
+                    <i class="fa-solid fa-check"></i> Save Consultation
+                </button>
+
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <a href="../Home/home.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-house"></i>
+                </div>
+                <span class="nav-text">Home</span>
+            </a>
+            <a href="../appointments/mobileappointment.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-regular fa-calendar-check"></i>
+                </div>
+                <span class="nav-text">Appt</span>
+            </a>
+            <a href="../consultaion/mobileconsultation.html" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+                <span class="nav-text">Consult</span>
+            </a>
+            <a href="../patients/mobilepatient.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+                <span class="nav-text">Patients</span>
+            </a>
+            <a href="../doctors/mobiledoctor.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                <span class="nav-text">Doctors</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <script>
+        // Dummy Data
+        let consultations = [
+            {
+                id: 1,
+                date: '2026-05-08',
+                doctor: 'Dr. Arjun Mehta',
+                patient: 'Ramesh Kumar',
+                phone: '9876543210',
+                details: 'Patient complained of severe chest pain and shortness of breath. Prescribed ECG and basic blood work.',
+                followUp: '2026-05-15',
+                prescription: [
+                    { name: 'Aspirin', strength: '75mg', dose: '1 tab', freq: 'Once daily', duration: '30 days' }
+                ]
+            },
+            {
+                id: 2,
+                date: '2026-05-07',
+                doctor: 'Dr. Priya Sharma',
+                patient: 'Anita Desai',
+                phone: '9123456780',
+                details: 'Routine checkup for migraine. Mild improvement observed with current medication.',
+                followUp: '',
+                prescription: [
+                    { name: 'Sumatriptan', strength: '50mg', dose: '1 tab', freq: 'As needed', duration: 'SOS' },
+                    { name: 'Naproxen', strength: '250mg', dose: '1 tab', freq: 'Twice daily', duration: '5 days' }
+                ]
+            }
+        ];
+
+        let currentEditId = null;
+        let currentFilter = 'All';
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            renderList();
+            addMedicineField(); // add one empty medicine field by default
+
+            // Set today as default date
+            document.getElementById('consultDate').valueAsDate = new Date();
+        });
+
+        function filterConsultations(doctorName) {
+            currentFilter = doctorName;
+            document.querySelectorAll('.filter-pill').forEach(pill => {
+                pill.classList.remove('active');
+                if (pill.innerText === doctorName) {
+                    pill.classList.add('active');
+                }
+            });
+            renderList();
+        }
+
+        function renderList() {
+            const listEl = document.getElementById('consultationList');
+            const searchStr = document.getElementById('searchInput').value.toLowerCase();
+
+            listEl.innerHTML = '';
+
+            const filtered = consultations.filter(c =>
+                (currentFilter === 'All' || c.doctor === currentFilter) &&
+                (c.patient.toLowerCase().includes(searchStr) ||
+                    c.doctor.toLowerCase().includes(searchStr))
+            );
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div style="text-align:center; padding: 40px 20px; color: var(--font-color); opacity: 0.6;">
+                        <i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                        <p>No consultations found.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(c => {
+                const DOC_IMGS = {
+                    'Dr. Arjun Mehta': 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=100&h=100&fit=crop&q=80',
+                    'Dr. Priya Sharma': 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&h=100&fit=crop&q=80',
+                    'Dr. Julian Thorne': 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=100&h=100&fit=crop&q=80',
+                    'Dr. Sarah Alston': 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=100&h=100&fit=crop&q=80'
+                };
+
+                const PAT_IMGS = {
+                    'Ramesh Kumar': 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&q=80',
+                    'Anita Desai': 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&q=80'
+                };
+
+                const patImgUrl = PAT_IMGS[c.patient] || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.patient)}&background=random`;
+                const docImgUrl = DOC_IMGS[c.doctor] || `https://ui-avatars.com/api/?name=${encodeURIComponent(c.doctor.replace('Dr. ', ''))}&background=random`;
+
+                // Format date nicely
+                const dateObj = new Date(c.date);
+                const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+                const cardHtml = `
+                    <div class="consult-card">
+                        <div class="consult-header">
+                            <div class="consult-id">#CON-${c.id}</div>
+                            <div class="consult-date">
+                                <i class="fa-regular fa-calendar-check"></i> ${dateStr}
+                            </div>
+                        </div>
+
+                        <div class="person-row">
+                            <div class="person">
+                                <img class="avatar" src="${patImgUrl}" alt="${c.patient}">
+                                <div class="person-info">
+                                    <div class="person-name">${c.patient}</div>
+                                    <div class="person-role">Patient</div>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-arrow-right-arrow-left link-icon"></i>
+                            <div class="person doctor">
+                                <img class="avatar doctor-avatar" src="${docImgUrl}" alt="${c.doctor}">
+                                <div class="person-info">
+                                    <div class="person-name">${c.doctor}</div>
+                                    <div class="person-role">Doctor</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="consult-details-preview">
+                            <div class="preview-text">
+                                ${c.details || 'No consultation details provided.'}
+                            </div>
+                            <div style="display:flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                                ${c.prescription && c.prescription.length > 0 ?
+                        `<div class="prescription-tag"><i class="fa-solid fa-pills"></i> ${c.prescription.length} Meds Prescribed</div>` :
+                        '<div></div>'}
+                                <div class="consult-actions">
+                                    <button class="btn-icon" onclick="editConsultation(${c.id})" title="Edit Consultation">
+                                        <i class="fa-solid fa-pencil"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                listEl.innerHTML += cardHtml;
+            });
+        }
+
+        document.getElementById('searchInput').addEventListener('input', renderList);
+
+        // View Toggling
+        function toggleView(viewId, title = 'Consultations') {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+
+            const headerTitle = document.getElementById('headerTitle');
+            const headerBackBtn = document.getElementById('headerBackBtn');
+            const headerActionBtn = document.getElementById('headerActionBtn');
+            const bottomNav = document.getElementById('bottomNav');
+
+            headerTitle.innerText = title;
+
+            if (viewId === 'formView') {
+                headerBackBtn.style.display = 'flex';
+                headerBackBtn.href = "#"; // Prevent navigation
+                headerBackBtn.onclick = (e) => { e.preventDefault(); toggleView('listView'); };
+                headerActionBtn.style.display = 'none';
+                bottomNav.style.display = 'none'; // Hide bottom nav in forms for more space
+            } else {
+                headerBackBtn.style.display = 'none';
+                headerBackBtn.onclick = null;
+                headerBackBtn.href = "../Home/home.html"; // reset
+                headerActionBtn.style.display = 'flex';
+                bottomNav.style.display = 'flex';
+                currentEditId = null;
+                resetForm();
+                renderList();
+            }
+        }
+
+        // Medicines Logic
+        function addMedicineField(data = null) {
+            const container = document.getElementById('medicinesContainer');
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'medicine-item';
+
+            itemDiv.innerHTML = `
+                <button type="button" class="remove-med-btn" onclick="this.parentElement.remove()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="form-group" style="margin-bottom: 12px; margin-right: 32px;">
+                    <label class="form-label">Medicine Name</label>
+                    <input type="text" class="form-control med-name" placeholder="e.g. Paracetamol" value="${data ? data.name : ''}">
+                </div>
+                <div class="grid-2">
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label class="form-label">Strength</label>
+                        <input type="text" class="form-control med-str" placeholder="e.g. 500mg" value="${data ? data.strength : ''}">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label class="form-label">Dose</label>
+                        <input type="text" class="form-control med-dose" placeholder="e.g. 1 tab" value="${data ? data.dose : ''}">
+                    </div>
+                </div>
+                <div class="grid-2" style="margin-bottom: 0;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Frequency</label>
+                        <input type="text" class="form-control med-freq" placeholder="e.g. Twice daily" value="${data ? data.freq : ''}">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Duration</label>
+                        <input type="text" class="form-control med-dur" placeholder="e.g. 5 days" value="${data ? data.duration : ''}">
+                    </div>
+                </div>
+            `;
+            container.appendChild(itemDiv);
+        }
+
+        // Edit
+        function editConsultation(id) {
+            const cons = consultations.find(c => c.id === id);
+            if (!cons) return;
+
+            currentEditId = id;
+            document.getElementById('consultDate').value = cons.date;
+            document.getElementById('doctorSelect').value = cons.doctor;
+            document.getElementById('patientName').value = cons.patient;
+            document.getElementById('patientPhone').value = cons.phone;
+            document.getElementById('consultDetails').value = cons.details;
+            document.getElementById('followUpDate').value = cons.followUp;
+
+            const medsContainer = document.getElementById('medicinesContainer');
+            medsContainer.innerHTML = '';
+
+            if (cons.prescription && cons.prescription.length > 0) {
+                cons.prescription.forEach(med => addMedicineField(med));
+            } else {
+                addMedicineField();
+            }
+
+            toggleView('formView', 'Edit Consultation');
+        }
+
+        // Save
+        function saveConsultation() {
+            const date = document.getElementById('consultDate').value;
+            const doctor = document.getElementById('doctorSelect').value;
+            const patient = document.getElementById('patientName').value;
+            const phone = document.getElementById('patientPhone').value;
+
+            if (!date || !doctor || !patient) {
+                alert("Please fill in required fields: Date, Doctor, Patient");
+                return;
+            }
+
+            const meds = [];
+            document.querySelectorAll('.medicine-item').forEach(item => {
+                const name = item.querySelector('.med-name').value;
+                if (name.trim() !== '') {
+                    meds.push({
+                        name: name,
+                        strength: item.querySelector('.med-str').value,
+                        dose: item.querySelector('.med-dose').value,
+                        freq: item.querySelector('.med-freq').value,
+                        duration: item.querySelector('.med-dur').value
+                    });
+                }
+            });
+
+            const newCons = {
+                id: currentEditId || Date.now(),
+                date: date,
+                doctor: doctor,
+                patient: patient,
+                phone: phone,
+                details: document.getElementById('consultDetails').value,
+                followUp: document.getElementById('followUpDate').value,
+                prescription: meds
+            };
+
+            if (currentEditId) {
+                const idx = consultations.findIndex(c => c.id === currentEditId);
+                consultations[idx] = newCons;
+            } else {
+                consultations.unshift(newCons); // add to top
+            }
+
+            toggleView('listView');
+        }
+
+        function resetForm() {
+            document.getElementById('consultDate').valueAsDate = new Date();
+            document.getElementById('doctorSelect').value = '';
+            document.getElementById('patientName').value = '';
+            document.getElementById('patientPhone').value = '';
+            document.getElementById('consultDetails').value = '';
+            document.getElementById('followUpDate').value = '';
+            document.getElementById('medicinesContainer').innerHTML = '';
+            addMedicineField();
+        }
+
+    </script>
+</body>
+
+</html>

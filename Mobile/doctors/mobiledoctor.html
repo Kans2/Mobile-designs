@@ -1,0 +1,2243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctors & Schedules</title>
+    <!-- Use Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color-1: #fbf9f3;
+            --bg-color-2: #f5f3ed;
+            --green: #1e392b;
+            --green-light: #2d543e;
+            --green-subtle: rgba(30, 57, 43, 0.08);
+            --font-color: #58503c;
+            --font-color-light: #857a61;
+            --hover-bg: rgba(88, 80, 60, 0.08);
+            --active-bg: rgba(30, 57, 43, 0.1);
+            --shadow-sm: 0 2px 8px rgba(88, 80, 60, 0.04);
+            --shadow-md: 0 4px 16px rgba(88, 80, 60, 0.08);
+            --shadow-lg: 0 10px 30px rgba(30, 57, 43, 0.12);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            /* Status colors */
+            --color-break: #d97706;
+            --color-delay: #ea580c;
+            --color-leave: #e11d48;
+            --bg-break: #fef3c7;
+            --bg-delay: #ffedd5;
+            --bg-leave: #ffe4e6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #e5e5e5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* Mobile Container Simulation */
+        .mobile-app-container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 896px;
+            background-color: var(--bg-color-2);
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-radius: 0;
+        }
+
+        @media (min-height: 900px) and (min-width: 450px) {
+            .mobile-app-container {
+                height: 896px;
+                border-radius: 40px;
+                border: 8px solid #ffffff;
+            }
+        }
+
+        @media (max-width: 414px) {
+            .mobile-app-container {
+                height: 100dvh;
+                border-radius: 0;
+                border: none;
+                max-height: none;
+            }
+
+            body {
+                background-color: var(--bg-color-2);
+            }
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 24px 12px;
+            background-color: var(--bg-color-2);
+            z-index: 10;
+            border-bottom: 1px solid rgba(88, 80, 60, 0.05);
+        }
+
+        .back-btn {
+            background: #ffffff;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            color: var(--green);
+            font-size: 1.1rem;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+        }
+
+        .back-btn:active {
+            transform: scale(0.92);
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--green);
+            letter-spacing: -0.02em;
+        }
+
+        .action-header-btn {
+            background: #ffffff;
+            border: none;
+            color: var(--green);
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+        }
+
+        .action-header-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Segments/Tabs Control */
+        .segment-control {
+            display: flex;
+            background: rgba(88, 80, 60, 0.06);
+            padding: 4px;
+            border-radius: 14px;
+            margin: 16px 24px 8px;
+            position: relative;
+        }
+
+        .segment-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--font-color-light);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-align: center;
+            z-index: 2;
+        }
+
+        .segment-btn.active {
+            color: var(--green);
+            background: #ffffff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            padding: 12px 24px 100px;
+            flex-grow: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .view-section {
+            display: none;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Search Bar & Stats */
+        .search-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 12px 16px;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+            flex: 1;
+        }
+
+        .search-bar i {
+            color: var(--font-color);
+            opacity: 0.4;
+            font-size: 0.95rem;
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 0.88rem;
+            color: var(--font-color);
+            width: 100%;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--font-color-light);
+            opacity: 0.7;
+        }
+
+        .add-fab {
+            background: var(--green);
+            color: #ffffff;
+            border: none;
+            border-radius: 16px;
+            width: 46px;
+            height: 46px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-md);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            flex-shrink: 0;
+        }
+
+        .add-fab:active {
+            transform: scale(0.92);
+            background: var(--green-light);
+        }
+
+        /* ── Doctor Directory Cards ── */
+        .doctor-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(88, 80, 60, 0.04);
+            transition: var(--transition-smooth);
+        }
+
+        .doctor-card:active {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .doctor-header {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .doctor-avatar-wrap {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+        }
+
+        .doctor-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 18px;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 16px;
+            height: 16px;
+            background-color: #10b981;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+        }
+
+        .doctor-headline {
+            flex: 1;
+        }
+
+        .doctor-name-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .doctor-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .doctor-fee {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--green);
+            background: var(--green-subtle);
+            padding: 4px 8px;
+            border-radius: 8px;
+        }
+
+        .doctor-desig {
+            font-size: 0.75rem;
+            color: var(--font-color);
+            font-weight: 500;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        .doctor-qual {
+            font-size: 0.7rem;
+            color: var(--font-color-light);
+            font-weight: 500;
+            margin-top: 1px;
+        }
+
+        .doctor-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .tag {
+            background: #faf8f4;
+            color: var(--font-color);
+            border: 1px solid rgba(88, 80, 60, 0.08);
+            font-size: 0.68rem;
+            font-weight: 500;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .doctor-details-row {
+            border-top: 1px dashed rgba(88, 80, 60, 0.12);
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.74rem;
+            color: var(--font-color);
+        }
+
+        .detail-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-line i {
+            color: var(--green);
+            font-size: 0.78rem;
+            width: 14px;
+            text-align: center;
+            opacity: 0.7;
+        }
+
+        .doctor-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 14px;
+            border-top: 1px solid rgba(88, 80, 60, 0.05);
+            padding-top: 10px;
+        }
+
+        .btn-card-action {
+            background: transparent;
+            border: 1px solid rgba(88, 80, 60, 0.15);
+            color: var(--font-color);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-card-action:active {
+            background: rgba(88, 80, 60, 0.05);
+        }
+
+        .btn-card-action.primary {
+            background: var(--green);
+            color: #ffffff;
+            border-color: var(--green);
+        }
+
+        .btn-card-action.primary:active {
+            background: var(--green-light);
+        }
+
+        /* ── Schedules View Cards ── */
+        .slot-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid rgba(88, 80, 60, 0.04);
+        }
+
+        .slot-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slot-doc-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            object-fit: cover;
+        }
+
+        .slot-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slot-doc-name {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .slot-spec {
+            font-size: 0.72rem;
+            color: var(--font-color-light);
+            margin-top: 2px;
+        }
+
+        .slot-time-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--green-subtle);
+            color: var(--green);
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 8px;
+            margin-top: 6px;
+            align-self: flex-start;
+        }
+
+        .slot-time-badge i {
+            font-size: 0.65rem;
+        }
+
+        .slot-meta {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .slot-location {
+            font-size: 0.68rem;
+            color: var(--font-color);
+            opacity: 0.8;
+            max-width: 110px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .slot-count-badge {
+            font-size: 0.68rem;
+            font-weight: 600;
+            background: #fbf9f3;
+            border: 1px solid rgba(88, 80, 60, 0.1);
+            color: var(--font-color);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        .slot-delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-leave);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .slot-delete-btn:active {
+            background: var(--bg-leave);
+        }
+
+        /* ── Absence Form & Card History ── */
+        .absence-form-card {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 20px;
+            border: 1px solid rgba(88, 80, 60, 0.04);
+        }
+
+        .form-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-title i {
+            color: var(--color-break);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group.full-width {
+            grid-column: span 2;
+        }
+
+        .input-group label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--font-color);
+        }
+
+        .form-select, .form-input {
+            width: 100%;
+            background: #faf8f4;
+            border: 1px solid rgba(88, 80, 60, 0.15);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            color: var(--font-color);
+            outline: none;
+            transition: var(--transition-smooth);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .form-select:focus, .form-input:focus {
+            border-color: var(--green);
+            background: #ffffff;
+        }
+
+        .absence-btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-absence-action {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-absence-action i {
+            font-size: 0.95rem;
+        }
+
+        .btn-absence-action.break {
+            background: var(--bg-break);
+            color: var(--color-break);
+        }
+
+        .btn-absence-action.delay {
+            background: var(--bg-delay);
+            color: var(--color-delay);
+        }
+
+        .btn-absence-action.leave {
+            background: var(--bg-leave);
+            color: var(--color-leave);
+        }
+
+        .btn-absence-action:active {
+            transform: scale(0.95);
+            filter: brightness(0.95);
+        }
+
+        /* History Cards */
+        .history-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(88, 80, 60, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-doc {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .history-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        .badge-break {
+            background: var(--bg-break);
+            color: var(--color-break);
+        }
+
+        .badge-delay {
+            background: var(--bg-delay);
+            color: var(--color-delay);
+        }
+
+        .badge-leave {
+            background: var(--bg-leave);
+            color: var(--color-leave);
+        }
+
+        .history-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            font-size: 0.72rem;
+            color: var(--font-color);
+            opacity: 0.9;
+            gap: 4px;
+        }
+
+        .history-info-line span {
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .history-reason {
+            grid-column: span 2;
+            margin-top: 2px;
+        }
+
+        .history-footer {
+            border-top: 1px dashed rgba(88, 80, 60, 0.1);
+            padding-top: 8px;
+            margin-top: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .affected-btn {
+            background: transparent;
+            border: none;
+            color: var(--green);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 0;
+        }
+
+        .history-delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--color-leave);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 4px;
+            border-radius: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .history-delete-btn:active {
+            background: var(--bg-leave);
+        }
+
+        /* Affected Dropdown panel */
+        .affected-panel {
+            background: #faf8f4;
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 6px;
+            display: none;
+            border: 1px solid rgba(88, 80, 60, 0.08);
+            animation: slideDown 0.3s ease forwards;
+        }
+
+        .affected-panel.show {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .affected-title {
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .affected-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(88, 80, 60, 0.05);
+        }
+
+        .affected-item:last-child {
+            border-bottom: none;
+        }
+
+        .affected-patient {
+            font-weight: 600;
+            color: var(--green);
+        }
+
+        .affected-status {
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .status-cancelled {
+            color: var(--color-leave);
+        }
+
+        /* ── Modern Modal Overlay & Content ── */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(30, 57, 43, 0.4);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            width: 100%;
+            max-width: 414px;
+            border-top-left-radius: 28px;
+            border-top-right-radius: 28px;
+            padding: 24px;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15);
+            transform: translateY(100%);
+            transition: var(--transition-smooth);
+            max-height: 85vh;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .modal-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .close-modal-btn {
+            background: rgba(88, 80, 60, 0.06);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--font-color);
+            transition: var(--transition-smooth);
+        }
+
+        .close-modal-btn:active {
+            transform: scale(0.9);
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .photo-upload-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: #faf8f4;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 1px dashed rgba(88, 80, 60, 0.2);
+        }
+
+        .photo-upload-preview {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(88, 80, 60, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--font-color-light);
+            font-size: 1.2rem;
+            object-fit: cover;
+        }
+
+        .photo-upload-btn {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--green);
+            background: #ffffff;
+            border: 1px solid rgba(88, 80, 60, 0.15);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .specialties-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #faf8f4;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .specialty-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--font-color);
+            cursor: pointer;
+        }
+
+        .specialty-checkbox input {
+            accent-color: var(--green);
+            width: 14px;
+            height: 14px;
+        }
+
+        .time-dropdowns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .time-select {
+            flex: 1;
+            background: #faf8f4;
+            border: 1px solid rgba(88, 80, 60, 0.15);
+            border-radius: 8px;
+            padding: 8px;
+            font-size: 0.75rem;
+            color: var(--font-color);
+            outline: none;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            border: none;
+            padding: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            text-align: center;
+        }
+
+        .modal-btn.cancel {
+            background: rgba(88, 80, 60, 0.08);
+            color: var(--font-color);
+        }
+
+        .modal-btn.save {
+            background: var(--green);
+            color: #ffffff;
+        }
+
+        .modal-btn.save:active {
+            background: var(--green-light);
+        }
+
+        /* Bottom Navigation — Instagram style */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0 14px;
+            border-top: 1px solid rgba(88, 80, 60, 0.08);
+            z-index: 50;
+        }
+
+        @media (max-width: 414px) {
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                padding-bottom: calc(14px + env(safe-area-inset-bottom));
+            }
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--font-color);
+            text-decoration: none;
+            opacity: 0.5;
+            transition: all 0.18s ease;
+            position: relative;
+            flex: 1;
+            padding: 2px 0;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: var(--green);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            position: relative;
+            transition: transform 0.18s ease;
+        }
+
+        .nav-text {
+            font-size: 0.6rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item.active .nav-text {
+            font-weight: 700;
+        }
+
+        /* Nav Badge */
+        .nav-badge {
+            position: absolute;
+            top: -6px;
+            right: -10px;
+            background-color: #e74c3c;
+            color: white;
+            font-size: 0.55rem;
+            font-weight: 700;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(231, 76, 60, 0.3);
+        }
+
+        /* Empty states */
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            color: var(--font-color-light);
+        }
+
+        .empty-state i {
+            font-size: 2.2rem;
+            opacity: 0.4;
+        }
+
+        .empty-state span {
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="mobile-app-container">
+
+        <!-- Header -->
+        <header class="app-header">
+            <a href="../Home/home.html" class="back-btn">
+                <i class="fa-solid fa-chevron-left"></i>
+            </a>
+            <div class="header-title" id="header-title">Doctor Directory</div>
+            <button class="action-header-btn" onclick="openModal('modal-doctor')">
+                <i class="fa-solid fa-user-plus"></i>
+            </button>
+        </header>
+
+        <!-- Segmented Controls / Tab Button -->
+        <div class="segment-control">
+            <button class="segment-btn active" onclick="switchView('directory', this)">Directory</button>
+            <button class="segment-btn" onclick="switchView('schedules', this)">Schedules</button>
+            <button class="segment-btn" onclick="switchView('absence', this)">Absences</button>
+        </div>
+
+        <!-- Main Scrollable Content -->
+        <main class="main-content">
+
+            <!-- TAB 1: DOCTOR DIRECTORY -->
+            <div id="view-directory" class="view-section active">
+                <div class="search-row">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="doctor-search" placeholder="Search doctor, specialty…" oninput="filterDoctors()">
+                    </div>
+                    <button class="add-fab" onclick="openModal('modal-doctor')">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                </div>
+                
+                <div id="doctors-list-container">
+                    <!-- Dynamic doctor cards go here -->
+                </div>
+            </div>
+
+            <!-- TAB 2: AVAILABILITY & SCHEDULES -->
+            <div id="view-schedules" class="view-section">
+                <div class="search-row">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <input type="text" id="slot-search" placeholder="Search by doctor name…" oninput="filterSlots()">
+                    </div>
+                    <button class="add-fab" onclick="openModal('modal-add-slot')" title="Add Slot">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+                    <button class="add-fab" style="background:#ea580c" onclick="openModal('modal-generate-slots')" title="Generate Slots">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                </div>
+
+                <div id="slots-list-container">
+                    <!-- Dynamic slots cards go here -->
+                </div>
+            </div>
+
+            <!-- TAB 3: BREAK / DELAY / LEAVE (ABSENCE) -->
+            <div id="view-absence" class="view-section">
+                <!-- Quick Absence Form -->
+                <div class="absence-form-card">
+                    <div class="form-title">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Mark Absence / Delay</span>
+                    </div>
+                    <div class="form-grid">
+                        <div class="input-group full-width">
+                            <label>Doctor</label>
+                            <select id="abs-doc-select" class="form-select">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Date</label>
+                            <input type="date" id="abs-date" class="form-input" value="2026-04-20">
+                        </div>
+                        <div class="input-group">
+                            <label>Duration / Time</label>
+                            <input type="text" id="abs-duration" class="form-input" placeholder="e.g. Full Day, 30 min">
+                        </div>
+                        <div class="input-group full-width">
+                            <label>Reason</label>
+                            <input type="text" id="abs-reason" class="form-input" placeholder="Optional reason…">
+                        </div>
+                    </div>
+                    
+                    <div class="absence-btn-row">
+                        <button class="btn-absence-action break" onclick="submitAbsence('Break')">
+                            <i class="fa-solid fa-coffee"></i>
+                            <span>Break</span>
+                        </button>
+                        <button class="btn-absence-action delay" onclick="submitAbsence('Delay')">
+                            <i class="fa-solid fa-clock"></i>
+                            <span>Delay</span>
+                        </button>
+                        <button class="btn-absence-action leave" onclick="submitAbsence('Leave')">
+                            <i class="fa-solid fa-user-slash"></i>
+                            <span>Leave</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Absence History Logs -->
+                <div class="form-title" style="margin-left: 2px;">
+                    <i class="fa-solid fa-clock-rotate-left" style="color:var(--green)"></i>
+                    <span>Absence Logs</span>
+                </div>
+                <div id="absence-list-container">
+                    <!-- Dynamic absence list cards go here -->
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Modals Start Here -->
+        <!-- Add / Edit Doctor Modal -->
+        <div class="modal-overlay" id="modal-doctor">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title" id="doctor-modal-title">Add Doctor</div>
+                    <button class="close-modal-btn" onclick="closeModal('modal-doctor')"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="edit-doc-id">
+                    <div class="photo-upload-container">
+                        <img class="photo-upload-preview" id="doc-photo-preview" src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&q=80">
+                        <div>
+                            <div style="font-size:0.75rem; font-weight:600; color:var(--green)">Doctor Portrait</div>
+                            <span class="photo-upload-btn" onclick="changePortrait()">Random Portrait</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Doctor Name</label>
+                        <input type="text" id="doc-name" class="form-input" placeholder="e.g. Dr. Goharsha">
+                    </div>
+                    <div class="input-group">
+                        <label>Qualification</label>
+                        <input type="text" id="doc-qual" class="form-input" placeholder="e.g. MBBS, MD">
+                    </div>
+                    <div class="input-group">
+                        <label>Designation</label>
+                        <input type="text" id="doc-desig" class="form-input" placeholder="e.g. Pediatrician">
+                    </div>
+                    <div class="input-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="doc-phone" class="form-input" placeholder="e.g. 9866046047">
+                    </div>
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" id="doc-email" class="form-input" placeholder="e.g. contact@miracle.com">
+                    </div>
+                    <div class="input-group">
+                        <label>Consultation Fee (₹)</label>
+                        <input type="number" id="doc-fee" class="form-input" value="500">
+                    </div>
+                    <div class="input-group">
+                        <label>Hospital Address</label>
+                        <input type="text" id="doc-address" class="form-input" value="Miracle Women & Children's Hospital, Bengaluru">
+                    </div>
+                    <div class="input-group">
+                        <label>Specialities</label>
+                        <div class="specialties-grid">
+                            <label class="specialty-checkbox"><input type="checkbox" value="Pediatrics" checked> Pediatrics</label>
+                            <label class="specialty-checkbox"><input type="checkbox" value="Gynecology"> Gynecology</label>
+                            <label class="specialty-checkbox"><input type="checkbox" value="Dentistry"> Dentistry</label>
+                            <label class="specialty-checkbox"><input type="checkbox" value="Orthopedics"> Orthopedics</label>
+                            <label class="specialty-checkbox"><input type="checkbox" value="Neurology"> Neurology</label>
+                            <label class="specialty-checkbox"><input type="checkbox" value="Cardiology"> Cardiology</label>
+                            <label class="specialty-checkbox"><input type="checkbox" value="Obstetrics"> Obstetrics</label>
+                            <label class="specialty-checkbox"><input type="checkbox" value="Neonatology"> Neonatology</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn cancel" onclick="closeModal('modal-doctor')">Cancel</button>
+                    <button class="modal-btn save" onclick="saveDoctor()">Save Details</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Slot Modal -->
+        <div class="modal-overlay" id="modal-add-slot">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Add Availability Slot</div>
+                    <button class="close-modal-btn" onclick="closeModal('modal-add-slot')"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label>Select Doctor</label>
+                        <select id="slot-doc-select" class="form-select">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Slot Date</label>
+                        <input type="date" id="slot-date" class="form-input" value="2026-04-20">
+                    </div>
+                    <div class="input-group">
+                        <label>Start Time</label>
+                        <div class="time-dropdowns">
+                            <select id="slot-start-hr" class="time-select"><option>09</option><option>10</option><option>11</option><option>12</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option></select>
+                            <select id="slot-start-min" class="time-select"><option>00</option><option>15</option><option>30</option><option>45</option></select>
+                            <select id="slot-start-ampm" class="time-select"><option>AM</option><option>PM</option></select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>End Time</label>
+                        <div class="time-dropdowns">
+                            <select id="slot-end-hr" class="time-select"><option>09</option><option>10</option><option>11</option><option>12</option><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option></select>
+                            <select id="slot-end-min" class="time-select"><option>30</option><option>00</option><option>15</option><option>45</option></select>
+                            <select id="slot-end-ampm" class="time-select"><option>AM</option><option>PM</option></select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Consultation Location</label>
+                        <input type="text" id="slot-location-input" class="form-input" value="Miracle Hospital, Bengaluru">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn cancel" onclick="closeModal('modal-add-slot')">Cancel</button>
+                    <button class="modal-btn save" onclick="saveSlot()">Create Slot</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generate Slots Modal -->
+        <div class="modal-overlay" id="modal-generate-slots">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">Bulk Generate Slots</div>
+                    <button class="close-modal-btn" onclick="closeModal('modal-generate-slots')"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <div class="input-group">
+                        <label>Doctor</label>
+                        <select id="gen-doc-select" class="form-select">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Start Date</label>
+                        <input type="date" id="gen-start-date" class="form-input" value="2026-04-20">
+                    </div>
+                    <div class="input-group">
+                        <label>End Date</label>
+                        <input type="date" id="gen-end-date" class="form-input" value="2026-04-22">
+                    </div>
+                    <div class="input-group">
+                        <label>Time Interval (minutes)</label>
+                        <input type="number" id="gen-interval" class="form-input" value="30">
+                    </div>
+                    <div class="input-group">
+                        <label>Location</label>
+                        <input type="text" id="gen-location" class="form-input" value="Miracle Hospital, Bengaluru">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="modal-btn cancel" onclick="closeModal('modal-generate-slots')">Cancel</button>
+                    <button class="modal-btn save" style="background:#ea580c" onclick="generateSlotsSubmit()">Generate</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modern Bottom Navigation Menubar -->
+        <nav class="bottom-nav">
+            <a href="../Home/home.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-house"></i>
+                </div>
+                <span class="nav-text">Home</span>
+            </a>
+            <a href="../appointments/mobileappointment.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-regular fa-calendar-check"></i>
+                    <div class="nav-badge">4</div>
+                </div>
+                <span class="nav-text">Appt</span>
+            </a>
+            <a href="../consultaion/mobileconsultation.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+                <span class="nav-text">Consult</span>
+            </a>
+            <a href="../patients/mobilepatient.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+                <span class="nav-text">Patients</span>
+            </a>
+            <a href="../doctors/mobiledoctor.html" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                <span class="nav-text">Doctors</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <!-- Script Interactions -->
+    <script>
+        // High quality portrait pictures for doctors from Unsplash
+        const PORTRAITS = [
+            "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&q=80", // Female Doctor 1
+            "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&q=80", // Male Doctor 1
+            "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=150&q=80", // Female Doctor 2
+            "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=150&q=80", // Male Doctor 2
+            "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=150&q=80"  // Male Doctor 3
+        ];
+
+        // Seed data for DOCTORS
+        let DOCTORS = [
+            {
+                id: 1,
+                name: "Goharsha",
+                qualification: "MBBS, MD",
+                designation: "Pediatrician & Neonatologist",
+                phone: "9866046047",
+                email: "miraclecarehospital@gmail.com",
+                address: "Miracle Women & Children's Hospital, Bengaluru",
+                specialities: ["Pediatrics", "Neonatology"],
+                fee: 700,
+                status: "Active",
+                avatar: PORTRAITS[0]
+            },
+            {
+                id: 2,
+                name: "Madhusudhan Naidu",
+                qualification: "MBBS, DGO, MRCOG (UK), CCST (UK)",
+                designation: "Consultant Gynaecologist",
+                phone: "9986653336",
+                email: "miraclecarehospital@gmail.com",
+                address: "Miracle Women & Children's Hospital, Bengaluru",
+                specialities: ["Gynecology", "Urogynecology"],
+                fee: 900,
+                status: "Active",
+                avatar: PORTRAITS[1]
+            },
+            {
+                id: 3,
+                name: "Bala",
+                qualification: "MBBS, MRCOG, DFSRH",
+                designation: "Infertility Specialist",
+                phone: "08066116611",
+                email: "miraclecarehospital@gmail.com",
+                address: "Miracle Women & Children's Hospital, Bengaluru",
+                specialities: ["Gynecology", "Obstetrics"],
+                fee: 700,
+                status: "Active",
+                avatar: PORTRAITS[2]
+            }
+        ];
+
+        // Seed data for SLOTS (Availability)
+        let SLOTS = [
+            {
+                id: "SLT-101",
+                doctor: "Goharsha",
+                speciality: "Pediatrics",
+                date: "2026-04-20",
+                startTime: "09:00 AM",
+                endTime: "09:30 AM",
+                location: "Miracle Hospital, Bengaluru",
+                slotsCount: 3
+            },
+            {
+                id: "SLT-102",
+                doctor: "Madhusudhan Naidu",
+                speciality: "Gynecology",
+                date: "2026-04-20",
+                startTime: "10:00 AM",
+                endTime: "10:30 AM",
+                location: "Miracle Hospital, Bengaluru",
+                slotsCount: 4
+            },
+            {
+                id: "SLT-103",
+                doctor: "Bala",
+                speciality: "Obstetrics",
+                date: "2026-04-20",
+                startTime: "11:30 AM",
+                endTime: "12:00 PM",
+                location: "Miracle Hospital, Bengaluru",
+                slotsCount: 2
+            }
+        ];
+
+        // Seed data for ABSENCES (Leave / Break / Delay history)
+        let ABSENCES = [
+            {
+                id: 1,
+                doctor: "Saravanan",
+                type: "Leave",
+                date: "2026-04-12",
+                duration: "Full Day",
+                reason: "Medical Emergency",
+                notified: "0/1",
+                markedBy: "Saravanan",
+                time: "03:04 pm",
+                affected: [
+                    {
+                        patient: "Ramya",
+                        phone: "919686661415",
+                        time: "1:30 PM",
+                        statusAtMark: "scheduled",
+                        currentStatus: "cancelled",
+                        notified: "No"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                doctor: "Saravanan",
+                type: "Leave",
+                date: "2026-04-13",
+                duration: "Full Day",
+                reason: "Family Event",
+                notified: "0/0",
+                markedBy: "Saravanan",
+                time: "03:00 pm",
+                affected: []
+            },
+            {
+                id: 3,
+                doctor: "Saravanan",
+                type: "Break",
+                date: "2026-04-12",
+                duration: "12:00 PM - 2:00 PM",
+                reason: "Lunch Break",
+                notified: "0/1",
+                markedBy: "Saravanan",
+                time: "02:57 pm",
+                affected: []
+            },
+            {
+                id: 4,
+                doctor: "Saravanan",
+                type: "Delay",
+                date: "2026-04-12",
+                duration: "30 min",
+                reason: "Traffic Jam",
+                notified: "0/1",
+                markedBy: "Saravanan",
+                time: "02:57 pm",
+                affected: []
+            },
+            {
+                id: 5,
+                doctor: "Rashmi Totagi",
+                type: "Break",
+                date: "2026-04-06 to 2026-04-08",
+                duration: "11:00 AM - 11:15 AM",
+                reason: "Tea Break",
+                notified: "0/0",
+                markedBy: "staff",
+                time: "01:54 am",
+                affected: []
+            }
+        ];
+
+        // Switch Tabs/Views
+        function switchView(viewId, btn) {
+            document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById('view-' + viewId).classList.add('active');
+            btn.classList.add('active');
+
+            // Update header title dynamically
+            const headerTitle = document.getElementById('header-title');
+            if (viewId === 'directory') {
+                headerTitle.innerText = "Doctor Directory";
+            } else if (viewId === 'schedules') {
+                headerTitle.innerText = "Availability Slots";
+            } else if (viewId === 'absence') {
+                headerTitle.innerText = "Mark Absences";
+            }
+        }
+
+        // Generate Random Portrait Photo from PORTRAITS array
+        function changePortrait() {
+            const previewEl = document.getElementById('doc-photo-preview');
+            const currentSrc = previewEl.src;
+            let nextSrc = PORTRAITS[Math.floor(Math.random() * PORTRAITS.length)];
+            while (nextSrc === currentSrc) {
+                nextSrc = PORTRAITS[Math.floor(Math.random() * PORTRAITS.length)];
+            }
+            previewEl.src = nextSrc;
+        }
+
+        // Open Modal Dialog
+        function openModal(modalId, docId = null) {
+            const modalEl = document.getElementById(modalId);
+            if (!modalEl) return;
+
+            if (modalId === 'modal-doctor') {
+                resetDoctorForm();
+                if (docId !== null) {
+                    // Editing Mode
+                    const doc = DOCTORS.find(d => d.id === parseInt(docId));
+                    if (doc) {
+                        document.getElementById('doctor-modal-title').innerText = "Edit Doctor";
+                        document.getElementById('edit-doc-id').value = doc.id;
+                        document.getElementById('doc-photo-preview').src = doc.avatar;
+                        document.getElementById('doc-name').value = doc.name;
+                        document.getElementById('doc-qual').value = doc.qualification;
+                        document.getElementById('doc-desig').value = doc.designation;
+                        document.getElementById('doc-phone').value = doc.phone;
+                        document.getElementById('doc-email').value = doc.email;
+                        document.getElementById('doc-fee').value = doc.fee;
+                        document.getElementById('doc-address').value = doc.address;
+
+                        // Check the appropriate specialties checkboxes
+                        document.querySelectorAll('#modal-doctor .specialty-checkbox input').forEach(box => {
+                            box.checked = doc.specialities.includes(box.value);
+                        });
+                    }
+                } else {
+                    document.getElementById('doctor-modal-title').innerText = "Add Doctor";
+                }
+            }
+
+            modalEl.classList.add('active');
+        }
+
+        // Close Modal Dialog
+        function closeModal(modalId) {
+            const modalEl = document.getElementById(modalId);
+            if (modalEl) {
+                modalEl.classList.remove('active');
+            }
+        }
+
+        // Reset Doctor Form
+        function resetDoctorForm() {
+            document.getElementById('edit-doc-id').value = '';
+            document.getElementById('doc-photo-preview').src = PORTRAITS[0];
+            document.getElementById('doc-name').value = '';
+            document.getElementById('doc-qual').value = '';
+            document.getElementById('doc-desig').value = '';
+            document.getElementById('doc-phone').value = '';
+            document.getElementById('doc-email').value = '';
+            document.getElementById('doc-fee').value = '500';
+            document.getElementById('doc-address').value = "Miracle Women & Children's Hospital, Bengaluru";
+            document.querySelectorAll('#modal-doctor .specialty-checkbox input').forEach(box => {
+                box.checked = box.value === 'Pediatrics';
+            });
+        }
+
+        // Render Doctor Cards List
+        function renderDoctors() {
+            const container = document.getElementById('doctors-list-container');
+            container.innerHTML = '';
+
+            if (DOCTORS.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-user-doctor"></i>
+                        <span>No doctors found in directory.</span>
+                    </div>`;
+                return;
+            }
+
+            DOCTORS.forEach(doc => {
+                const tagsHtml = doc.specialities.map(spec => `<span class="tag">${spec}</span>`).join('');
+                
+                const cardHtml = `
+                    <div class="doctor-card">
+                        <div class="doctor-header">
+                            <div class="doctor-avatar-wrap">
+                                <img class="doctor-avatar" src="${doc.avatar}" alt="${doc.name}">
+                                <span class="status-dot"></span>
+                            </div>
+                            <div class="doctor-headline">
+                                <div class="doctor-name-row">
+                                    <div class="doctor-name">Dr. ${doc.name}</div>
+                                    <div class="doctor-fee">₹${doc.fee}</div>
+                                </div>
+                                <div class="doctor-desig">${doc.designation}</div>
+                                <div class="doctor-qual">${doc.qualification}</div>
+                            </div>
+                        </div>
+                        <div class="doctor-tags">
+                            ${tagsHtml}
+                        </div>
+                        <div class="doctor-details-row">
+                            <div class="detail-line">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>${doc.phone}</span>
+                            </div>
+                            <div class="detail-line">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>${doc.email}</span>
+                            </div>
+                            <div class="detail-line">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>${doc.address}</span>
+                            </div>
+                        </div>
+                        <div class="doctor-actions">
+                            <button class="btn-card-action" onclick="window.open('tel:${doc.phone}')">
+                                <i class="fa-solid fa-phone"></i> Call
+                            </button>
+                            <button class="btn-card-action" onclick="window.open('mailto:${doc.email}')">
+                                <i class="fa-solid fa-envelope"></i> Email
+                            </button>
+                            <button class="btn-card-action primary" onclick="openModal('modal-doctor', ${doc.id})">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+
+            // Re-populate doctor dropdown selects
+            populateDoctorDropdowns();
+        }
+
+        // Live Search Filtering for Doctors
+        function filterDoctors() {
+            const query = document.getElementById('doctor-search').value.toLowerCase();
+            const originalDoctors = [...DOCTORS];
+            
+            if (query.trim() === '') {
+                renderDoctors();
+                return;
+            }
+
+            const filtered = DOCTORS.filter(d => 
+                d.name.toLowerCase().includes(query) || 
+                d.designation.toLowerCase().includes(query) ||
+                d.specialities.some(s => s.toLowerCase().includes(query))
+            );
+
+            const container = document.getElementById('doctors-list-container');
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-user-doctor"></i>
+                        <span>No doctors match your search.</span>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(doc => {
+                const tagsHtml = doc.specialities.map(spec => `<span class="tag">${spec}</span>`).join('');
+                const cardHtml = `
+                    <div class="doctor-card">
+                        <div class="doctor-header">
+                            <div class="doctor-avatar-wrap">
+                                <img class="doctor-avatar" src="${doc.avatar}" alt="${doc.name}">
+                                <span class="status-dot"></span>
+                            </div>
+                            <div class="doctor-headline">
+                                <div class="doctor-name-row">
+                                    <div class="doctor-name">Dr. ${doc.name}</div>
+                                    <div class="doctor-fee">₹${doc.fee}</div>
+                                </div>
+                                <div class="doctor-desig">${doc.designation}</div>
+                                <div class="doctor-qual">${doc.qualification}</div>
+                            </div>
+                        </div>
+                        <div class="doctor-tags">
+                            ${tagsHtml}
+                        </div>
+                        <div class="doctor-details-row">
+                            <div class="detail-line">
+                                <i class="fa-solid fa-phone"></i>
+                                <span>${doc.phone}</span>
+                            </div>
+                            <div class="detail-line">
+                                <i class="fa-solid fa-envelope"></i>
+                                <span>${doc.email}</span>
+                            </div>
+                            <div class="detail-line">
+                                <i class="fa-solid fa-location-dot"></i>
+                                <span>${doc.address}</span>
+                            </div>
+                        </div>
+                        <div class="doctor-actions">
+                            <button class="btn-card-action" onclick="window.open('tel:${doc.phone}')">
+                                <i class="fa-solid fa-phone"></i> Call
+                            </button>
+                            <button class="btn-card-action" onclick="window.open('mailto:${doc.email}')">
+                                <i class="fa-solid fa-envelope"></i> Email
+                            </button>
+                            <button class="btn-card-action primary" onclick="openModal('modal-doctor', ${doc.id})">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // Save Doctor (Create or Edit)
+        function saveDoctor() {
+            const docId = document.getElementById('edit-doc-id').value;
+            const name = document.getElementById('doc-name').value.trim();
+            const qualification = document.getElementById('doc-qual').value.trim();
+            const designation = document.getElementById('doc-desig').value.trim();
+            const phone = document.getElementById('doc-phone').value.trim();
+            const email = document.getElementById('doc-email').value.trim();
+            const fee = parseInt(document.getElementById('doc-fee').value);
+            const address = document.getElementById('doc-address').value.trim();
+            const avatar = document.getElementById('doc-photo-preview').src;
+
+            if (!name || !qualification || !designation || !phone) {
+                alert("Please fill out all mandatory fields!");
+                return;
+            }
+
+            const specialities = [];
+            document.querySelectorAll('#modal-doctor .specialty-checkbox input:checked').forEach(box => {
+                specialities.push(box.value);
+            });
+
+            if (specialities.length === 0) {
+                specialities.push(designation);
+            }
+
+            if (docId) {
+                // Edit existing doctor
+                const idx = DOCTORS.findIndex(d => d.id === parseInt(docId));
+                if (idx !== -1) {
+                    DOCTORS[idx] = {
+                        ...DOCTORS[idx],
+                        name,
+                        qualification,
+                        designation,
+                        phone,
+                        email,
+                        fee,
+                        address,
+                        specialities,
+                        avatar
+                    };
+                }
+            } else {
+                // Create new doctor
+                const newDoc = {
+                    id: Date.now(),
+                    name,
+                    qualification,
+                    designation,
+                    phone,
+                    email,
+                    fee,
+                    address,
+                    specialities,
+                    status: "Active",
+                    avatar
+                };
+                DOCTORS.push(newDoc);
+            }
+
+            closeModal('modal-doctor');
+            renderDoctors();
+        }
+
+        // Populating Select Dropdowns dynamically
+        function populateDoctorDropdowns() {
+            const absSelect = document.getElementById('abs-doc-select');
+            const slotSelect = document.getElementById('slot-doc-select');
+            const genSelect = document.getElementById('gen-doc-select');
+
+            const optionsHtml = DOCTORS.map(d => `<option value="${d.name}">${d.name} (${d.designation})</option>`).join('');
+            
+            if (absSelect) absSelect.innerHTML = optionsHtml || `<option value="">No doctors available</option>`;
+            if (slotSelect) slotSelect.innerHTML = optionsHtml || `<option value="">No doctors available</option>`;
+            if (genSelect) genSelect.innerHTML = optionsHtml || `<option value="">No doctors available</option>`;
+        }
+
+        // Render Availability Slots
+        function renderSlots() {
+            const container = document.getElementById('slots-list-container');
+            container.innerHTML = '';
+
+            if (SLOTS.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-calendar-times"></i>
+                        <span>No slots generated. Click '+' to add.</span>
+                    </div>`;
+                return;
+            }
+
+            SLOTS.forEach(slot => {
+                const docObj = DOCTORS.find(d => d.name === slot.doctor) || { avatar: PORTRAITS[3] };
+                
+                const cardHtml = `
+                    <div class="slot-card" id="slot-${slot.id}">
+                        <div class="slot-info">
+                            <img class="slot-doc-avatar" src="${docObj.avatar || PORTRAITS[3]}" alt="${slot.doctor}">
+                            <div class="slot-details">
+                                <div class="slot-doc-name">Dr. ${slot.doctor}</div>
+                                <div class="slot-spec">${slot.speciality}</div>
+                                <div class="slot-time-badge">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span>${slot.startTime} - ${slot.endTime}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot-meta">
+                            <span class="slot-count-badge">${slot.slotsCount || 3} Slots</span>
+                            <div class="slot-location">${slot.location}</div>
+                            <button class="slot-delete-btn" onclick="deleteSlot('${slot.id}')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // Live Search Slots
+        function filterSlots() {
+            const query = document.getElementById('slot-search').value.toLowerCase();
+            if (query.trim() === '') {
+                renderSlots();
+                return;
+            }
+
+            const filtered = SLOTS.filter(s => s.doctor.toLowerCase().includes(query));
+            const container = document.getElementById('slots-list-container');
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-calendar-times"></i>
+                        <span>No slots match search query.</span>
+                    </div>`;
+                return;
+            }
+
+            filtered.forEach(slot => {
+                const docObj = DOCTORS.find(d => d.name === slot.doctor) || { avatar: PORTRAITS[3] };
+                const cardHtml = `
+                    <div class="slot-card">
+                        <div class="slot-info">
+                            <img class="slot-doc-avatar" src="${docObj.avatar || PORTRAITS[3]}" alt="${slot.doctor}">
+                            <div class="slot-details">
+                                <div class="slot-doc-name">Dr. ${slot.doctor}</div>
+                                <div class="slot-spec">${slot.speciality}</div>
+                                <div class="slot-time-badge">
+                                    <i class="fa-regular fa-clock"></i>
+                                    <span>${slot.startTime} - ${slot.endTime}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slot-meta">
+                            <span class="slot-count-badge">${slot.slotsCount || 3} Slots</span>
+                            <div class="slot-location">${slot.location}</div>
+                            <button class="slot-delete-btn" onclick="deleteSlot('${slot.id}')">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // Delete Slot
+        function deleteSlot(id) {
+            SLOTS = SLOTS.filter(s => s.id !== id);
+            renderSlots();
+        }
+
+        // Save individual Slot
+        function saveSlot() {
+            const doctor = document.getElementById('slot-doc-select').value;
+            const date = document.getElementById('slot-date').value;
+            
+            const startHr = document.getElementById('slot-start-hr').value;
+            const startMin = document.getElementById('slot-start-min').value;
+            const startAmPm = document.getElementById('slot-start-ampm').value;
+            const startTime = `${startHr}:${startMin} ${startAmPm}`;
+
+            const endHr = document.getElementById('slot-end-hr').value;
+            const endMin = document.getElementById('slot-end-min').value;
+            const endAmPm = document.getElementById('slot-end-ampm').value;
+            const endTime = `${endHr}:${endMin} ${endAmPm}`;
+
+            const location = document.getElementById('slot-location-input').value.trim();
+
+            if (!doctor || !date || !location) {
+                alert("Please fill out slot details!");
+                return;
+            }
+
+            const docObj = DOCTORS.find(d => d.name === doctor) || { designation: "General Medicine" };
+
+            const newSlot = {
+                id: "SLT-" + Date.now().toString().slice(-4),
+                doctor,
+                speciality: docObj.specialities[0] || docObj.designation,
+                date,
+                startTime,
+                endTime,
+                location,
+                slotsCount: 3
+            };
+
+            SLOTS.push(newSlot);
+            closeModal('modal-add-slot');
+            renderSlots();
+        }
+
+        // Generate Multiple Slots (Bulk)
+        function generateSlotsSubmit() {
+            const doctor = document.getElementById('gen-doc-select').value;
+            const startDate = document.getElementById('gen-start-date').value;
+            const endDate = document.getElementById('gen-end-date').value;
+            const interval = parseInt(document.getElementById('gen-interval').value);
+            const location = document.getElementById('gen-location').value;
+
+            if (!doctor || !startDate || !endDate) {
+                alert("Please provide the mandatory generator inputs!");
+                return;
+            }
+
+            const docObj = DOCTORS.find(d => d.name === doctor) || { designation: "General Medicine" };
+
+            // Generate 3 sample slots spread across the range
+            const newSlot1 = {
+                id: "SLT-" + (Math.floor(Math.random() * 900) + 100),
+                doctor,
+                speciality: docObj.specialities[0] || docObj.designation,
+                date: startDate,
+                startTime: "09:00 AM",
+                endTime: "09:30 AM",
+                location,
+                slotsCount: Math.floor(Math.random() * 5) + 1
+            };
+            const newSlot2 = {
+                id: "SLT-" + (Math.floor(Math.random() * 900) + 100),
+                doctor,
+                speciality: docObj.specialities[0] || docObj.designation,
+                date: endDate,
+                startTime: "11:00 AM",
+                endTime: "11:30 AM",
+                location,
+                slotsCount: Math.floor(Math.random() * 5) + 1
+            };
+
+            SLOTS.push(newSlot1, newSlot2);
+            closeModal('modal-generate-slots');
+            renderSlots();
+        }
+
+        // Render Absences History List
+        function renderAbsences() {
+            const container = document.getElementById('absence-list-container');
+            container.innerHTML = '';
+
+            if (ABSENCES.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>No absence logs. Everyone is active.</span>
+                    </div>`;
+                return;
+            }
+
+            ABSENCES.forEach(abs => {
+                const badgeClass = `badge-${abs.type.toLowerCase()}`;
+                
+                // Affected panel HTML
+                let affectedHtml = '';
+                if (abs.affected && abs.affected.length > 0) {
+                    const itemsHtml = abs.affected.map(aff => `
+                        <div class="affected-item">
+                            <div>
+                                <span class="affected-patient">${aff.patient}</span>
+                                <span style="opacity:0.6; font-size:0.65rem; margin-left:4px;">(${aff.time})</span>
+                            </div>
+                            <span class="affected-status status-${aff.currentStatus}">${aff.currentStatus}</span>
+                        </div>
+                    `).join('');
+
+                    affectedHtml = `
+                        <div class="affected-panel" id="affected-${abs.id}">
+                            <div class="affected-title">Affected Appointments</div>
+                            ${itemsHtml}
+                        </div>
+                    `;
+                } else {
+                    affectedHtml = `
+                        <div class="affected-panel" id="affected-${abs.id}">
+                            <div style="font-size: 0.72rem; color: var(--font-color-light); text-align: center; padding: 6px 0;">
+                                No affected appointments found.
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const cardHtml = `
+                    <div class="history-card" id="abs-${abs.id}">
+                        <div class="history-header">
+                            <span class="history-doc">Dr. ${abs.doctor}</span>
+                            <span class="history-badge ${badgeClass}">${abs.type}</span>
+                        </div>
+                        <div class="history-details">
+                            <div class="history-info-line">Date: <span>${abs.date}</span></div>
+                            <div class="history-info-line">Time: <span>${abs.duration}</span></div>
+                            <div class="history-info-line">Notified: <span>${abs.notified || '0/0'}</span></div>
+                            <div class="history-info-line">Marked By: <span>${abs.markedBy}</span></div>
+                            <div class="history-reason">Reason: <span style="font-weight: 500;">${abs.reason || '—'}</span></div>
+                        </div>
+                        <div class="history-footer">
+                            <button class="affected-btn" onclick="toggleAffectedPanel('${abs.id}')">
+                                <i class="fa-solid fa-angle-down" id="arrow-${abs.id}"></i>
+                                <span>Affected Appts (${abs.affected ? abs.affected.length : 0})</span>
+                            </button>
+                            <button class="history-delete-btn" onclick="deleteAbsence('${abs.id}')">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                        ${affectedHtml}
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // Toggle Affected panel drop-down
+        function toggleAffectedPanel(id) {
+            const panel = document.getElementById(`affected-${id}`);
+            const arrow = document.getElementById(`arrow-${id}`);
+            
+            if (panel) {
+                const isShown = panel.classList.contains('show');
+                if (isShown) {
+                    panel.classList.remove('show');
+                    if (arrow) arrow.style.transform = 'rotate(0deg)';
+                } else {
+                    panel.classList.add('show');
+                    if (arrow) arrow.style.transform = 'rotate(180deg)';
+                }
+            }
+        }
+
+        // Delete Absence record
+        function deleteAbsence(id) {
+            ABSENCES = ABSENCES.filter(a => a.id !== parseInt(id));
+            renderAbsences();
+        }
+
+        // Submit Absence
+        function submitAbsence(type) {
+            const doctor = document.getElementById('abs-doc-select').value;
+            const date = document.getElementById('abs-date').value;
+            const duration = document.getElementById('abs-duration').value.trim() || "Full Day";
+            const reason = document.getElementById('abs-reason').value.trim() || "-";
+
+            if (!doctor || !date) {
+                alert("Please select doctor and date!");
+                return;
+            }
+
+            const now = new Date();
+            let hours = now.getHours();
+            const ampm = hours >= 12 ? 'pm' : 'am';
+            hours = hours % 12;
+            hours = hours ? hours : 12; // the hour '0' should be '12'
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const timeStr = `${hours}:${minutes} ${ampm}`;
+
+            const newAbs = {
+                id: Date.now(),
+                doctor,
+                type,
+                date,
+                duration,
+                reason,
+                notified: "0/0",
+                markedBy: "admin",
+                time: timeStr,
+                affected: []
+            };
+
+            ABSENCES.unshift(newAbs);
+            
+            // Reset input fields
+            document.getElementById('abs-duration').value = '';
+            document.getElementById('abs-reason').value = '';
+
+            renderAbsences();
+            alert(`Marked Dr. ${doctor} on ${type} successfully!`);
+        }
+
+        // Initialize Everything on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDoctors();
+            renderSlots();
+            renderAbsences();
+        });
+    </script>
+</body>
+
+</html>

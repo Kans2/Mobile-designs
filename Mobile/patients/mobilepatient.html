@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients</title>
+    <!-- Use Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Core Theme Variables */
+        :root {
+            --bg-color-1: #fbf9f3;
+            --bg-color-2: #f5f3ed;
+            --green: #1e392b;
+            --font-color: #58503c;
+            --hover-bg: rgba(88, 80, 60, 0.08);
+            --active-bg: rgba(30, 57, 43, 0.1);
+            --border-color: rgba(88, 80, 60, 0.15);
+            --emerald: #1D9E75;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #e5e5e5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* Mobile Container Simulation */
+        .mobile-app-container {
+            width: 100%;
+            max-width: 414px;
+            height: 100vh;
+            height: 100dvh;
+            max-height: 896px;
+            background-color: var(--bg-color-2);
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-radius: 0;
+        }
+
+        @media (min-height: 900px) and (min-width: 450px) {
+            .mobile-app-container {
+                height: 896px;
+                border-radius: 40px;
+                border: 8px solid #ffffff;
+            }
+        }
+
+        @media (max-width: 414px) {
+            .mobile-app-container {
+                height: 100dvh;
+                border-radius: 0;
+                border: none;
+                max-height: none;
+            }
+
+            body {
+                background-color: var(--bg-color-2);
+            }
+        }
+
+        /* Header */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 24px 16px;
+            background-color: var(--bg-color-2);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--green);
+            letter-spacing: -0.02em;
+            flex-grow: 1;
+            text-align: center;
+        }
+
+        .action-btn {
+            background: #ffffff;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(88, 80, 60, 0.08);
+            color: var(--green);
+            font-size: 1.1rem;
+            text-decoration: none;
+            transition: transform 0.2s ease, background 0.2s;
+            flex-shrink: 0;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.95);
+            background: var(--bg-color-1);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            padding: 12px 24px 100px;
+            flex-grow: 1;
+            overflow-y: auto;
+            scrollbar-width: none;
+            position: relative;
+        }
+
+        .main-content::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* View Management */
+        .app-view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .app-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Search & Filter ── */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 12px 16px;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(30, 57, 43, 0.07);
+            margin-bottom: 20px;
+        }
+
+        .search-bar i {
+            color: var(--font-color);
+            opacity: 0.5;
+            font-size: 0.95rem;
+        }
+
+        .search-bar input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            color: var(--font-color);
+            flex: 1;
+        }
+
+        /* ── Patient Cards ── */
+        .patient-card {
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 24px rgba(88, 80, 60, 0.08);
+            transition: transform 0.18s ease;
+            position: relative;
+            border: 1px solid rgba(88, 80, 60, 0.08);
+        }
+
+        .patient-card:active {
+            transform: scale(0.98);
+        }
+
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .patient-id {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--emerald);
+            background: rgba(29, 158, 117, 0.1);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .primary-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #085041;
+            background: #E1F5EE;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .person-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px dashed rgba(88, 80, 60, 0.15);
+            padding-bottom: 16px;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            background: var(--active-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--green);
+            font-size: 1.2rem;
+            object-fit: cover;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .person-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .person-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--green);
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .person-role {
+            font-size: 0.75rem;
+            color: var(--font-color);
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        .patient-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--font-color);
+            font-weight: 500;
+        }
+
+        .meta-item i {
+            color: var(--emerald);
+            opacity: 0.8;
+            width: 14px;
+            text-align: center;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .btn-action {
+            background: var(--bg-color-2);
+            border: none;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--green);
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-action i {
+            font-size: 0.9rem;
+        }
+
+        .btn-action:hover, .btn-action:active {
+            background: rgba(29, 158, 117, 0.1);
+            color: var(--emerald);
+        }
+
+        /* ── Forms ── */
+        .form-section {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 16px rgba(88, 80, 60, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--green);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--font-color);
+            margin-bottom: 6px;
+            opacity: 0.9;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-color-1);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px 12px 38px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            color: var(--green);
+            outline: none;
+            transition: all 0.2s ease;
+            appearance: none;
+        }
+
+        .form-control.no-icon {
+            padding-left: 14px;
+        }
+
+        .input-icon-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8FA3B8;
+            font-size: 0.9rem;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .input-icon-wrapper:focus-within .input-icon {
+            color: var(--emerald);
+        }
+
+        .form-control:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.1);
+            background: #ffffff;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '\f107';
+            font-family: 'FontAwesome';
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--font-color);
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .custom-field-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-add-outline {
+            background: transparent;
+            color: var(--emerald);
+            border: 1.5px dashed var(--emerald);
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-add-outline:active {
+            background: rgba(29, 158, 117, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--emerald);
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 8px 24px rgba(29, 158, 117, 0.25);
+            transition: transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        /* Checkbox custom */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--emerald);
+            cursor: pointer;
+        }
+
+        /* ── Reports View ── */
+        .upload-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .upload-input-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-upload {
+            background: var(--emerald);
+            color: white;
+            border: none;
+            padding: 0 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .report-item {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(88, 80, 60, 0.05);
+            border: 1px solid rgba(88, 80, 60, 0.05);
+        }
+
+        .report-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-color-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #ef4444; /* PDF color */
+        }
+
+        .report-icon.img-type {
+            color: #3b82f6; /* Image color */
+        }
+
+        .report-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .report-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--green);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .report-date {
+            font-size: 0.7rem;
+            color: var(--font-color);
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-icon-small {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            background: var(--bg-color-2);
+            color: var(--font-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon-small:hover {
+            color: var(--emerald);
+            background: rgba(29, 158, 117, 0.1);
+        }
+        
+        .btn-icon-small.delete:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* ── Bottom Navigation ── */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0 14px;
+            border-top: 1px solid rgba(88, 80, 60, 0.08);
+            z-index: 50;
+        }
+
+        @media (max-width: 414px) {
+            .bottom-nav {
+                position: fixed;
+                bottom: 0;
+                padding-bottom: calc(14px + env(safe-area-inset-bottom));
+            }
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--font-color);
+            text-decoration: none;
+            opacity: 0.5;
+            transition: all 0.18s ease;
+            position: relative;
+            flex: 1;
+            padding: 2px 0;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: var(--green);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            position: relative;
+            transition: transform 0.18s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.0);
+        }
+
+        .nav-text {
+            font-size: 0.6rem;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .nav-item.active .nav-text {
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="mobile-app-container">
+
+        <!-- Header -->
+        <header class="app-header" id="appHeader">
+            <a href="#" class="action-btn" id="headerBackBtn" style="display: none;">
+                <i class="fa-solid fa-chevron-left"></i>
+            </a>
+            <div class="header-title" id="headerTitle">Patients</div>
+            <button class="action-btn" id="headerActionBtn" onclick="toggleView('formView', 'Add Patient')">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- ── LIST VIEW ── -->
+            <div class="app-view active" id="listView">
+                
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Search by name, phone...">
+                </div>
+
+                <div id="patientList">
+                    <!-- Patients injected by JS -->
+                </div>
+
+            </div>
+
+            <!-- ── FORM VIEW (Add/Edit Patient) ── -->
+            <div class="app-view" id="formView">
+                
+                <div class="form-section">
+                    <div class="section-title"><i class="fa-solid fa-user"></i> Personal Info</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fa-solid fa-user input-icon"></i>
+                            <input type="text" class="form-control" id="patName" placeholder="e.g. John Doe">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <div class="input-icon-wrapper">
+                                <i class="fa-solid fa-envelope input-icon"></i>
+                                <input type="email" class="form-control" id="patEmail" placeholder="Email address">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone</label>
+                            <div class="input-icon-wrapper">
+                                <i class="fa-solid fa-phone input-icon"></i>
+                                <input type="tel" class="form-control" id="patPhone" placeholder="Phone number">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label">Age (Years)</label>
+                            <input type="number" class="form-control no-icon" id="patAge" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gender</label>
+                            <div class="select-wrapper">
+                                <select class="form-control no-icon" id="patGender">
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Date of Birth</label>
+                        <div class="input-icon-wrapper">
+                            <i class="fa-solid fa-calendar input-icon"></i>
+                            <input type="date" class="form-control" id="patDob">
+                        </div>
+                    </div>
+
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" id="patPrimary">
+                        <label for="patPrimary" class="form-label" style="margin:0;">Mark as Primary Contact</label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-title"><i class="fa-solid fa-clipboard-list"></i> Additional Details</div>
+                    
+                    <div id="customFieldsContainer">
+                        <!-- Custom fields injected here -->
+                    </div>
+
+                    <button type="button" class="btn-add-outline" onclick="addCustomField()">
+                        <i class="fa-solid fa-plus"></i> Add Custom Field
+                    </button>
+                </div>
+
+                <button class="btn-primary" onclick="savePatient()">
+                    <i class="fa-solid fa-check"></i> Save Patient
+                </button>
+
+            </div>
+
+            <!-- ── REPORTS VIEW ── -->
+            <div class="app-view" id="reportsView">
+                <div class="form-section" style="padding: 16px; margin-bottom: 20px;">
+                    <div class="person-row" style="margin-bottom: 0; border: none; padding-bottom: 0;">
+                        <img class="avatar" id="reportPatAvatar" src="" alt="Avatar">
+                        <div class="person-info">
+                            <div class="person-name" id="reportPatName">Name</div>
+                            <div class="person-role" id="reportPatMeta">Age / Gender</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upload-card">
+                    <h3 style="font-size: 0.9rem; color: var(--green); margin-bottom: 4px;">Upload New Report</h3>
+                    <p style="font-size: 0.75rem; color: var(--font-color); opacity: 0.8;">Max 2MB (PDF, JPG, PNG)</p>
+                    <div class="upload-input-row">
+                        <input type="text" class="form-control no-icon" style="padding: 10px; height: 38px;" id="reportDetails" placeholder="e.g. Blood Test Result...">
+                        <button class="btn-upload" onclick="uploadReport()">
+                            <i class="fa-solid fa-upload"></i> Upload
+                        </button>
+                    </div>
+                </div>
+
+                <h3 style="font-size: 0.95rem; color: var(--green); margin-bottom: 12px; font-weight: 600;">Existing Documents</h3>
+                
+                <div id="reportsList">
+                    <!-- Reports injected by JS -->
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <a href="../Home/home.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-house"></i>
+                </div>
+                <span class="nav-text">Home</span>
+            </a>
+            <a href="../appointments/mobileappointment.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-regular fa-calendar-check"></i>
+                </div>
+                <span class="nav-text">Appt</span>
+            </a>
+            <a href="../consultaion/mobileconsultation.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-video"></i>
+                </div>
+                <span class="nav-text">Consult</span>
+            </a>
+            <a href="../patients/mobilepatient.html" class="nav-item active">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+                <span class="nav-text">Patients</span>
+            </a>
+            <a href="../doctors/mobiledoctor.html" class="nav-item">
+                <div class="nav-icon">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                <span class="nav-text">Doctors</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <script>
+        // Dummy Data
+        let patients = [
+            {
+                id: 1001,
+                name: 'Ramesh Kumar',
+                email: 'ramesh@example.com',
+                phone: '+91 98765 43210',
+                age: 45,
+                gender: 'Male',
+                dob: '1981-05-12',
+                isPrimary: true,
+                avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&h=120&fit=crop',
+                customDetails: [{ key: 'Blood Group', value: 'O+' }],
+                reports: [
+                    { id: 1, name: 'Complete Blood Count.pdf', type: 'pdf', date: '12 May 2026' }
+                ]
+            },
+            {
+                id: 1002,
+                name: 'Anita Desai',
+                email: 'anita.d@example.com',
+                phone: '+91 91234 56789',
+                age: 32,
+                gender: 'Female',
+                dob: '1994-08-22',
+                isPrimary: false,
+                avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&h=120&fit=crop',
+                customDetails: [{ key: 'Allergies', value: 'Penicillin' }],
+                reports: [
+                    { id: 2, name: 'Chest X-Ray.jpg', type: 'img', date: '08 May 2026' }
+                ]
+            }
+        ];
+
+        let currentEditId = null;
+        let activeReportPatientId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderList();
+        });
+
+        // ── Navigation & Views ──
+        function toggleView(viewId, title = 'Patients') {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+
+            const headerTitle = document.getElementById('headerTitle');
+            const headerBackBtn = document.getElementById('headerBackBtn');
+            const headerActionBtn = document.getElementById('headerActionBtn');
+            const bottomNav = document.getElementById('bottomNav');
+
+            headerTitle.innerText = title;
+
+            if (viewId === 'formView' || viewId === 'reportsView') {
+                headerBackBtn.style.display = 'flex';
+                headerBackBtn.onclick = (e) => { e.preventDefault(); toggleView('listView'); };
+                headerActionBtn.style.display = 'none';
+                bottomNav.style.display = 'none'; 
+            } else {
+                headerBackBtn.style.display = 'none';
+                headerActionBtn.style.display = 'flex';
+                bottomNav.style.display = 'flex';
+                currentEditId = null;
+                activeReportPatientId = null;
+                resetForm();
+                renderList();
+            }
+        }
+
+        // ── List View ──
+        function renderList() {
+            const listEl = document.getElementById('patientList');
+            const searchStr = document.getElementById('searchInput').value.toLowerCase();
+            
+            listEl.innerHTML = '';
+
+            const filtered = patients.filter(p => 
+                p.name.toLowerCase().includes(searchStr) || 
+                p.phone.includes(searchStr)
+            );
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div style="text-align:center; padding: 40px 20px; color: var(--font-color); opacity: 0.6;">
+                        <i class="fa-solid fa-users-slash" style="font-size: 2.5rem; margin-bottom: 12px;"></i>
+                        <p>No patients found.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const imgUrl = p.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(p.name)}&background=random`;
+                
+                const cardHtml = `
+                    <div class="patient-card">
+                        <div class="patient-header">
+                            <div class="patient-id">#PT-${p.id}</div>
+                            ${p.isPrimary ? '<div class="primary-badge">Primary</div>' : ''}
+                        </div>
+
+                        <div class="person-row">
+                            <img class="avatar" src="${imgUrl}" alt="${p.name}">
+                            <div class="person-info">
+                                <div class="person-name">${p.name}</div>
+                                <div class="person-role">${p.age}y • ${p.gender}</div>
+                            </div>
+                        </div>
+
+                        <div class="patient-meta">
+                            <div class="meta-item">
+                                <i class="fa-solid fa-phone"></i> ${p.phone || 'N/A'}
+                            </div>
+                            <div class="meta-item">
+                                <i class="fa-solid fa-envelope"></i> <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.email || 'N/A'}</span>
+                            </div>
+                        </div>
+
+                        <div class="card-actions">
+                            <button class="btn-action" onclick="openReports(${p.id})">
+                                <i class="fa-solid fa-file-medical"></i> Reports (${p.reports.length})
+                            </button>
+                            <button class="btn-action" onclick="editPatient(${p.id})">
+                                <i class="fa-solid fa-pencil"></i> Edit
+                            </button>
+                        </div>
+                    </div>
+                `;
+                listEl.innerHTML += cardHtml;
+            });
+        }
+
+        document.getElementById('searchInput').addEventListener('input', renderList);
+
+        // ── Form Logic ──
+        function addCustomField(data = null) {
+            const container = document.getElementById('customFieldsContainer');
+            const row = document.createElement('div');
+            row.className = 'custom-field-row';
+            
+            row.innerHTML = `
+                <input type="text" class="form-control no-icon custom-key" style="flex: 1; padding: 10px;" placeholder="Field Name" value="${data ? data.key : ''}">
+                <input type="text" class="form-control no-icon custom-val" style="flex: 1; padding: 10px;" placeholder="Value" value="${data ? data.value : ''}">
+                <button type="button" class="btn-icon-small delete" style="height: auto;" onclick="this.parentElement.remove()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            `;
+            container.appendChild(row);
+        }
+
+        function editPatient(id) {
+            const pat = patients.find(p => p.id === id);
+            if (!pat) return;
+
+            currentEditId = id;
+            document.getElementById('patName').value = pat.name;
+            document.getElementById('patEmail').value = pat.email;
+            document.getElementById('patPhone').value = pat.phone;
+            document.getElementById('patAge').value = pat.age;
+            document.getElementById('patGender').value = pat.gender;
+            document.getElementById('patDob').value = pat.dob;
+            document.getElementById('patPrimary').checked = pat.isPrimary;
+
+            const fieldsContainer = document.getElementById('customFieldsContainer');
+            fieldsContainer.innerHTML = '';
+            if (pat.customDetails && pat.customDetails.length > 0) {
+                pat.customDetails.forEach(f => addCustomField(f));
+            }
+
+            toggleView('formView', 'Edit Patient');
+        }
+
+        function savePatient() {
+            const name = document.getElementById('patName').value;
+            if (!name) {
+                alert("Name is required!");
+                return;
+            }
+
+            const customDetails = [];
+            document.querySelectorAll('.custom-field-row').forEach(row => {
+                const key = row.querySelector('.custom-key').value;
+                const val = row.querySelector('.custom-val').value;
+                if (key.trim()) customDetails.push({ key, value: val });
+            });
+
+            const newPat = {
+                id: currentEditId || Math.floor(Math.random() * 9000) + 1000,
+                name: name,
+                email: document.getElementById('patEmail').value,
+                phone: document.getElementById('patPhone').value,
+                age: document.getElementById('patAge').value || 0,
+                gender: document.getElementById('patGender').value || 'Other',
+                dob: document.getElementById('patDob').value,
+                isPrimary: document.getElementById('patPrimary').checked,
+                avatar: currentEditId ? patients.find(p=>p.id===currentEditId).avatar : '',
+                customDetails: customDetails,
+                reports: currentEditId ? patients.find(p=>p.id===currentEditId).reports : []
+            };
+
+            if (currentEditId) {
+                const idx = patients.findIndex(p => p.id === currentEditId);
+                patients[idx] = newPat;
+            } else {
+                patients.unshift(newPat);
+            }
+
+            toggleView('listView');
+        }
+
+        function resetForm() {
+            document.getElementById('patName').value = '';
+            document.getElementById('patEmail').value = '';
+            document.getElementById('patPhone').value = '';
+            document.getElementById('patAge').value = '';
+            document.getElementById('patGender').value = '';
+            document.getElementById('patDob').value = '';
+            document.getElementById('patPrimary').checked = false;
+            document.getElementById('customFieldsContainer').innerHTML = '';
+        }
+
+        // ── Reports Logic ──
+        function openReports(patientId) {
+            const pat = patients.find(p => p.id === patientId);
+            if (!pat) return;
+
+            activeReportPatientId = patientId;
+            const imgUrl = pat.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(pat.name)}&background=random`;
+            
+            document.getElementById('reportPatAvatar').src = imgUrl;
+            document.getElementById('reportPatName').innerText = pat.name;
+            document.getElementById('reportPatMeta').innerText = `${pat.age}y • ${pat.gender} • #${pat.id}`;
+            document.getElementById('reportDetails').value = '';
+
+            renderReports();
+            toggleView('reportsView', 'Clinical Reports');
+        }
+
+        function renderReports() {
+            const pat = patients.find(p => p.id === activeReportPatientId);
+            const listEl = document.getElementById('reportsList');
+            listEl.innerHTML = '';
+
+            if (!pat.reports || pat.reports.length === 0) {
+                listEl.innerHTML = `
+                    <div style="text-align:center; padding: 30px; background: #ffffff; border-radius: 16px; border: 1px dashed var(--border-color);">
+                        <i class="fa-solid fa-file-excel" style="font-size: 2rem; color: #8FA3B8; margin-bottom: 10px;"></i>
+                        <p style="font-size: 0.85rem; color: var(--font-color);">No documents found.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            pat.reports.forEach(r => {
+                const iconClass = r.type === 'pdf' ? 'fa-file-pdf' : 'fa-image img-type';
+                const colorClass = r.type === 'pdf' ? '' : 'img-type';
+
+                listEl.innerHTML += `
+                    <div class="report-item">
+                        <div class="report-icon ${colorClass}">
+                            <i class="fa-solid ${iconClass}"></i>
+                        </div>
+                        <div class="report-info">
+                            <div class="report-name" title="${r.name}">${r.name}</div>
+                            <div class="report-date">${r.date}</div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="btn-icon-small" title="View"><i class="fa-solid fa-eye"></i></button>
+                            <button class="btn-icon-small delete" title="Delete" onclick="deleteReport(${r.id})"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function uploadReport() {
+            const details = document.getElementById('reportDetails').value || 'New Document.pdf';
+            const pat = patients.find(p => p.id === activeReportPatientId);
+            
+            const isImg = details.toLowerCase().includes('.jpg') || details.toLowerCase().includes('.png');
+
+            pat.reports.push({
+                id: Date.now(),
+                name: details,
+                type: isImg ? 'img' : 'pdf',
+                date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+            });
+
+            document.getElementById('reportDetails').value = '';
+            renderReports();
+        }
+
+        function deleteReport(reportId) {
+            const pat = patients.find(p => p.id === activeReportPatientId);
+            pat.reports = pat.reports.filter(r => r.id !== reportId);
+            renderReports();
+        }
+
+    </script>
+</body>
+
+</html>
